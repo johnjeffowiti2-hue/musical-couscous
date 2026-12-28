@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <title>TaskFlow</title>
+        <style>
+            *{
+                box-sizing: border-box;
+            }
+            body{
+                margin: 0;
+                background: var(--bg);
+                color: var(--text);
+                font: 14px "Segoe UI",system-ui,sans-serif;
+            }
+            :root{
+                --bg:#0b1220;
+                --panel: #162032;
+                --panel2: #1e2b42;
+                --text: #e2e8f0;
+                --line: #2a3a55;
+                --mute: #8b9ab5;
+                --accent:#38bdf8;
+            }
+            button, input, select, textarea{
+                font: inherit;
+                color: inherit;
+            }
+            button{
+                background: #334155;
+                border:none;
+                border-radius: 8px;
+                padding: 8px 12px;
+                cursor: pointer;
+            }
+            button:hover{
+                filter: brightness(2.15);
+                color: orange;
+            }
+            button.primary{
+                background: var(--accent);
+                color: #0b1220;
+                font-weight: 700;
+            }
+            button.danger{
+                background: #7f1d1d;
+            }
+            button.ghost{
+                background: none;
+                padding:4px 8px;
+            }
+            input, select, textarea{
+                background: var(--bg); border:1px solid #475569;
+                border-radius: 8px;
+                padding: 8px 10px;
+                width: 100%;
+            }
+            textarea{
+                min-height: 70px;
+                resize: vertical;
+            }
+        label{
+            display: block;
+            font-size: .78rem;
+            color:var(--mute);
+            margin-bottom: 10px;
+        }
+        label input, label select, label textarea{
+            margin-top: 4px;
+            color: var(--text);
+        }
+        .app{
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            min-height: 100vh;
+        }
+        aside{
+           background: var(--panel); 
+           border-right: 1px solid var(--line);
+           padding: 14px;
+           display: flex;
+           flex-direction: column;
+           gap: 14px;
+        }
+        .brand{
+            font-size: 1.2rem;
+            font-weight: 800;
+        }
+        aside h3{
+            font-size: .72rem;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            color: var(--mute);
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .sidefoot{
+            margin-top: auto;
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .sidefoot button{
+            flex:1;
+            font-size:.8rem;
+        }
+        main{
+            padding: 16px;
+            min-width: 0;
+        }
+        .top{
+            display: flex;
+            flex-wrap: wrap;
+            gap:10px;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        h1,h2, h3{
+            margin:0;
+        }
+        .top h2{
+            font-size: 1.3rem;
+        }
+        .top .sub{
+            color:var(--mute); font-size: .8rem;
+        }
+        .tabs{
+            display: flex;
+            gap: 6px;
+        }
+        .tabs button.on{
+            background: #2563eb;
+        }
+        .bar{
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .bar input[type=search]{
+            flex: 1 1 180px;
+            width:auto;
+        }
+        .bar select{
+            width:auto;
+        }
+        .chk{
+            display: flex;
+            align-items: center;
+            gap:6px;
+            margin:0;
+             font-size: .85rem;
+             color:var(--text);
+        }
+        .chk input {
+            width:auto;
+            margin:0;
+        }
+     .two{
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+     }
+     .sub-item{
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+     }
+     .sub-item input[type=checkbox]{
+        width:auto;
+        margin:0;
+     }
+     .sub-item span {
+        flex:1;
+        word-break: break-word;
+     }
+     .sub-item.d span {
+        text-decoration: line-through;
+        color:var(--mute);
+     }
+     .actions{
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+        margin-top: 14px;
+     }
+     .actions .left{
+        margin-right: auto;
+     }
+     .proj{
+        display:flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        cursor: pointer;
+     }
+     .proj:hover{
+        background: var(--panel2);
+     }
+     .proj.on{
+        background: var(--panel2);
+        outline: 1px solid var(--accent);
+     }
+     .dot{
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        flex:none;
+     }
+     .proj span.n{
+        flex:1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+     }
+     .proj small{
+        color:var(--mute);
+     }
+     .member{
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 6px;
+     }
+     .member span.n {
+        flex: 1;
+     }
+     .avatar{
+        width:24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #6366f1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .7rem;
+        font-weight: 700;
+        color:#fff;
+        flex:none;
+     }
+    .col {
+        background: var(--panel);
+        border-radius: 12px;
+        padding: 10px;
+        min-height: 200px;
+        border: 2px solid transparent;
+    }
+    .col.over{
+        border-color: var(--accent);
+        background: #1a2a44;
+    }
+    .colhead{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+        font-weight: 700; 
+    }
+    .colhead .cnt{
+        background: var(--panel2);
+        border-radius: 10px;
+        padding: 1px 8px;
+        font-size: .75rem;
+        color:var(--mute);
+        margin-left: 6px;
+        font-weight: 600;
+    }
+    #toast {
+        position: fixed;
+        left: 50%;
+        bottom: 18px;
+        transform: translateX(-50%);
+        background: var(--accent);
+        color: #0b1220;
+        padding:9px 16px;
+        border-radius: 20px;
+        font-weight: 600;
+        opacity:0;
+        pointer-events: none;
+        transition: opacity .2s;
+    }
+    #toast.show{
+        opacity:1;
+    }
+    .board {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(220px, 1fr));
+    gap: 12px;
+    overflow-x: auto;
+    align-items: start;
+}
+
+.card {
+    background: var(--panel2);
+    padding: 12px;
+    border-radius: 9px;
+    margin-bottom: 10px;
+    cursor: grab;
+    border-left: 4px solid var(--accent);
+}
+
+.card:active {
+    cursor: grabbing;
+}
+
+.card.dragging {
+    opacity: .4;
+}
+
+.p-high {
+    border-left-color: #f87171;
+}
+
+.p-med {
+    border-left-color: #fbbf24;
+}
+
+.p-low {
+    border-left-color: #4ade80;
+}
+
+.tags, .meta, .cmove {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 9px;
+}
+
+.tag, .badge {
+    background: #334155;
+    padding: 3px 7px;
+    border-radius: 10px;
+    font-size: .72rem;
+}
+
+.badge.over {
+    background: #7f1d1d;
+    color: #fecaca;
+}
+
+.cmove {
+    justify-content: flex-end;
+}
+
+.cmove button {
+    padding: 4px 8px;
+}
+
+.empty {
+    color: var(--mute);
+    text-align: center;
+    padding: 20px 8px;
+}
+
+.scroll {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--panel);
+    border-radius: 10px;
+}
+
+th, td {
+    padding: 12px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+}
+
+th {
+    color: var(--mute);
+    cursor: pointer;
+}
+
+td input[type="checkbox"] {
+    width: auto;
+}
+
+tr.done .t {
+    text-decoration: line-through;
+    color: var(--mute);
+}
+
+.tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.tile, .box {
+    background: var(--panel);
+    padding: 15px;
+    border-radius: 10px;
+}
+
+.tile b, .tile span {
+    display: block;
+}
+
+.tile b {
+    font-size: 1.5rem;
+}
+
+.tile span {
+    color: var(--mute);
+}
+
+.grid2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.box h3 {
+    margin-bottom: 14px;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 0;
+}
+
+.lbl {
+    width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.track {
+    flex: 1;
+    height: 8px;
+    background: var(--panel2);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.fill {
+    height: 100%;
+    border-radius: 10px;
+}
+
+.val {
+    min-width: 35px;
+    text-align: right;
+    color: var(--mute);
+}
+        </style>
+    </head>
+    <body>
+        <div class="app">
+            <aside>
+                <div  class="brand">✅ TaskFlow</div>
+                <div>
+                    <h3>Projects <button class="ghost" data-act="newproj" title="New project"> + </button></h3>
+                    <div id="projects"></div>
+                </div>
+                <div>
+                    <h3>Team <button class="ghost" data-act="addmember" title="Add member"> + </button></h3>
+                    <div id="members"></div>
+                </div>
+                <div class="sidefoot">
+                    <button data-act="export">⬇️ Export</button>
+                    <button data-act="import">📩 Import</button>
+                    <input type="file" id="importFile" accept=".json,application/json" hidden/>
+                </div>
+            </aside>
+
+            <main>
+                <div class="top">
+                    <div>
+                        <h2 id="title"></h2>
+                        <div class="sub" id="sub"></div>
+                    </div>
+                    <div class="tabs" id="tabs">
+                        <button data-act="tab" data-view="board">Board</button>
+                        <button data-act="tab" data-view="list">List</button>
+                        <button data-act="tab" data-view="dash">Dashboard</button>
+                    </div>
+                </div>
+
+                <div class="bar" id="bar">
+                    <input type="search" id="q" placeholder="Search tasks..." />
+                    <select id="fPrio">
+                        <option value="">All priorities</option>
+                        <option value="high">High</option>
+                        <option value="med">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                    <select id="fWho"></select>
+                    <label class="chk"><input type="checkbox" id="fHide" /> Hide done</label>
+                    <button class="primary" data-act="newtask"> + New task</button>
+                    <button data-act="renameproj">Rename</button>
+                    <button class="danger" data-act="delproj">Delete project</button>
+                </div>
+
+                <section id="content"></section>
+            </main>
+        </div>
+
+        <dialog id="dlg">
+            <form id="form" autocomplete="off">
+                <h3 id="dlgTitle" style="margin-bottom: 12px"></h3>
+                <label>Title <input id="fTitle" maxlength="120" required /> </label>
+                <label> Description <textarea id="fDesc" maxlength="2000"></textarea> </label>
+                <div class="two">
+                    <label> Status <select id="fStatus"></select> </label>
+                    <label> Priority  <select id="fPriority"></select> </label>
+                    <label> Due date <input type="date" id="fDue" /> </label>
+                    <label> Assignee <select id="fAssignee"></select> </label>
+                </div>
+                <label> Tags (comma separated) <input id="fTags" maxlength="100" /> </label>
+                <label>Subtasks</label>
+
+                <div id="subs" style="margin-top: 6px"></div>
+                <div class="sub-item">
+                    <input id="subNew" placeholder="Add a subtask and press Enter" /> 
+                    <button type="button" data-act="subadd">Add</button>
+                 </div>
+                <div class="actions">
+                    <button type="button" class="danger left" id="btnDelete" data-act="deltask">Delete</button>
+                    <button type="button" data-act="cancel">Cancel</button>
+                    <button type="submit" class="primary">Save</button>
+                </div>
+            </form>
+        </dialog>
+        <div id="toast"></div>
+        <script>
+    
+    const KEY = "taskflow.v1";
+    const STATUSES = [["todo", "To Do"],["doing","In Progress"],["review","Review"],["done","Done"]];
+    const PRIOS = [["low","Low"],["med","Medium"],["high","High"]];
+    const PRANK = {high: 0, med: 1, low: 2};
+    const COLORS = ["#38bdf8","#a78bfa", "#4ade80","#fbbf24","#f87171","#f472b6","#2dd4bf"];
+    const $ = (id) => document.getElementById(id);
+    const uid = () => Math.random().toString(36).slice(2,9) +  Date.now().toString(36).slice(-4);
+    const esc = (s) => String(s == null ? "": s).replace(/[&<>"']/g,
+        (c) => ({
+        "&": "&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;", 
+        "'":"&#39;"
+    }[c])
+    );
+    const pad = (n) => String(n).padStart(2, "0");
+    const dstr = (d) => 
+    d.getFullYear() + "-" + 
+    pad(d.getMonth() + 1) + "-" + 
+    pad(d.getDate());
+    const todayStr = () => dstr (new Date ());
+    const addDays = (n) => {const d = new Date(); d.setDate(d.getDate() + n); return dstr(d); };
+    const daysUntil = (s) => Math.round((new Date(s + "T00:00:00") - new Date(todayStr() + "T00:00:00"))/ 864e5);
+    const fmtDate = (s) => new Date(s + "T00:00:00").toLocaleDateString([], {month: "short", day: "numeric"});
+    const initials = (n) => String(n || "")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((w) => w[0])
+        .join("")
+        .slice(0, 2)
+        .toUpperCase();
+    
+    
+    const statusName = (k) => (STATUSES.find((s) => s[0] === k) || ["",k])[1];
+    const prioName = (k) => (PRIOS.find((p) => p[0] === k) || ["",k])[1];
+    const isOverdue = (t) => t.due && t.status !== "done" && daysUntil(t.due) < 0;
+
+    let toastT;
+    function toast(msg){
+        const el = $("toast");
+
+        el.textContent = msg;
+        el.classList.add("show");
+
+        clearTimeout(toastT);
+
+        toastT = setTimeout(() =>{
+             el.classList.remove("show");
+            }, 2200);
+    }
+
+    function seed() {
+        const p = {id: uid(), name: "Website redesign", color: COLORS[0]};
+        const mk = (title, status, priority, due, assignee,tags, subs) => ({
+            id: uid(), projectId: p.id, title, desc: "",status, priority, due, assignee,tags,
+            subtasks: (subs || []).map(([text, done]) => ({id: uid(), text, done})),
+            created: Date.now(), updated: Date.now(),
+        });
+        return{
+            projects: [p],
+            members: ["Amina", "Brian", "Cynthia"],
+            tasks: [
+                mk("Write project brief", "done" , "med" , addDays(-5), "Amina", ["docs"],[["Goals", true],["Scope", true]]),
+                mk("Design homepage mockup", "doing","high",addDays(1),"Cynthia", ["design"],[["Wireframe", true],["Colours",false],["Review with team", false]]),
+                mk("Set up hosting", "todo", "med",addDays(6), "Brian",["devops"],[]),
+                mk("Fix navigation bug","review","high",addDays(-1), "Brian", ["bug"],[]),
+                mk("Collect customer quotes", "todo","low","","",["content"],[]),
+            ],
+            ui: {project: p.id, view: "board", sort: "due", dir: 1},
+        };
+    }
+
+    function load() {
+        try {
+            const d= JSON.parse(localStorage.getItem(KEY));
+            if (d && Array.isArray(d.projects) && d.projects.length && Array.isArray(d.tasks)) return normalize(d);
+        }catch(e){}
+            return seed();
+        }
+     
+        function normalize(d) {
+            d.members = Array.isArray(d.members) ? d.members.map(String) : [];
+            d.tasks = d.tasks.filter((t) => t && d.projects.some((p) => p.id === t.projectId)).map((t) => ({
+                id: t.id || uid(), projectId: t.projectId, title: String(t.title || "Untitled"), desc: String(t.desc || ""),
+                status: STATUSES.some((s) => s[0] === t.status) ? t.status : "todo",
+                priority: PRANK[t.priority] !== undefined ? t.priority : "med",
+                due:/^\d{4}-\d{2}-\d{2}$/.test(t.due || "") ? t.due : "",
+                assignee: String(t.assignee || ""), tags: Array.isArray(t.tags) ? t.tags.map(String) : [],
+                subtasks: Array.isArray(t.subtasks) ? t.subtasks.map((s) => ({id: s.id || uid(), text: String(s.text || ""), done: !!s.done })) : [],
+                created: t.created || Date.now(), updated: t.updated || Date.now(),
+            }));
+            d.ui = Object.assign({view: "board", sort:"due", dir: 1}, d.ui || {});
+            if (!d.projects.some((p) => p.id === d.ui.project)) d.ui.project = d.projects[0].id;
+            return d;
+        }
+        
+    let S = load();
+    const F = { q: "", prio: "", who: "", hide: false};
+
+    function save(){
+        try{
+            localStorage.setItem(KEY,JSON.stringify(S)); 
+        }catch (e){}
+    }
+    const curProject = () => S.projects.find((p) => p.id === S.ui.project);
+    const taskById = (id) => S.tasks.find((t) => t.id === id);
+
+    function filtered() {
+        const q = F.q.trim().toLocaleLowerCase();
+        return S.tasks.filter((t) =>
+        t.projectId === S.ui.project &&
+        (!q || (t.title +""+ t.desc + "" + t.tags.join("")).toLocaleLowerCase().includes(q)) &&
+        (!F.prio || t.priority === F.prio) &&
+        (!F.who || (F.who === "_none" ? !t.assignee : t.assignee === F.who)) &&
+        !(F.hide && t.status === "done")
+    );
+    }
+
+    function sortBoard(a, b) {
+        return PRANK[a.priority] - PRANK[b.priority] ||
+        (a.due || "9999").localeCompare(b.due || "9999") || a.created - b.created;
+    }
+
+    function renderSide(){
+        $("projects").innerHTML = S.projects.map((p) => {
+            const n = S.tasks.filter((t) => t.projectId === p.id && t.status !=="done").length;
+            return `<div class="proj ${p.id === S.ui.project ? "on":""}" data-act="proj" data-id="${p.id}">`+
+                `<span class="dot" style="background:${esc(p.color)}"></span><span class="n">${esc(p.name)}</span><small>${n}</small></div>`;
+        }).join("");
+        $("members").innerHTML =S.members.length
+        ? S.members.map((m) => `<div class="member"><span class="avatar">${esc(initials(m))}</span><span class="n">${esc(m)}</span>`+
+            `<button class="ghost" data-act="delmember" data-name="${esc(m)}" title="Remove">X</button></div>`).join("")
+            :'<div class="empty" style="text-align:left; padding: 4px 6px">No team members yet.</div>';
+
+            const sel = $("fWho");
+            const keep = F.who;
+            sel.innerHTML = '<option value="">Everyone</option><option value="_none">Unassigned</option>' +
+            S.members.map((m) => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+            sel.value = [...sel.options].some((o) => o.value === keep) ? keep : "";
+            F.who = sel.value;
+    }
+
+    function renderHead() {
+        const p = curProject(), all = S.tasks.filter((t) => t.projectId === p.id);
+        const done = all.filter((t) => t.status === "done").length;
+        $("title").textContent = S.ui.view === "dash" ? "Dashboard" : p.name;
+        $("sub").textContent = S.ui.view === "dash"
+        ? "All projects"
+        : `${all.length} task${all.length === 1 ? "" : "s"}. ${all.length ? Math.round((done / all.length) * 100) : 0}% done`;
+        [...$("tabs").children].forEach((b) => b.classList.toggle("on", b.dataset.view === S.ui.view));
+        $("bar").style.display = S.ui.view === "dash" ? "none" : "";
+    }
+
+    function dueBadge(t) {
+        if (!t.due) return "";
+
+        const days = daysUntil(t.due);
+
+        const label = days < 0
+        ? `${Math.abs(days)} days overdue`
+        : days === 0
+        ? "Today"
+        : days === 1
+        ? "Tomorrow"
+        : fmtDate (t.due);
+
+     const cls = isOverdue(t) ? "over" : "";
+     
+     return `<span class="badge ${cls}">${esc(label)}</span>`;
+    }
+
+    function cardHtml(t){
+        const i = STATUSES.findIndex((s) => s[0]=== t.status);
+        const subDone = t.subtasks.filter((s) => s.done).length;
+        return `<div class="card p-${t.priority}" draggable= "true" data-act="open" data-id="${t.id}">` +
+                (t.tags.length ? `<div class="tags">${t.tags.map((g) => `<span class="tag">${esc(g)}</span>`).join("")}</div>`:"") +
+                `<b>${esc(t.title)}</b><div class="meta">${dueBadge(t)}` +
+                    (t.subtasks.length ? `<span>✅ ${subDone}/${t.subtasks.length}</span>`: "")+
+                    (t.assignee ? `<span class="avatar" title="${esc(t.assignee)}">${esc(initials(t.assignee))}</span>`: "") +
+                    `</div><div class="cmove"><button data-act="mv" data-id="${t.id}" data-d="-1" ${i === 0 ? "disabled" : ""} title="Move left">◀️</button>` +
+                        `<button data-act="mv" data-id="${t.id}" data-d="1" ${i === STATUSES.length - 1? "disabled": ""} title="Move right">▶️</button></div></div>`;
+
+    }
+
+    function renderBoard() {
+        const list = filtered();
+        $("content").innerHTML = '<div class="board">' + STATUSES.map(([key, name]) => {
+            const col = list.filter((t) => t.status === key).sort(sortBoard);
+            return `<div class="col" data-status="${key}"><div class="colhead"><span>${name}</span><span class="cnt">${col.length}</span></div>` +
+            (col.map(cardHtml).join("") ||  '<div class="empty"> Drop tasks here </div>') +
+            `<button class="addbtn" data-act="newtask" data-status="${key}"> + Add task </button></div>`;
+        }).join("") + "</div>";
+    }
+
+    const SORTERS = {
+        title: (a, b) => a.title.localeCompare(b.title),
+        status: (a, b) => STATUSES.findIndex((s) => s[0] ===a.status) - STATUSES.findIndex((s) => s[0] === b.status),
+        priority: (a, b) => PRANK[a.priority] - PRANK[b.priority],
+        assignee: (a, b) => (a.assignee || "~").localeCompare(b.assignee || "~"),
+        due: (a, b) => (a.due || "9999").localeCompare(b.due || "9999"),
+    };
+
+    function renderList() {
+        const {sort, dir} = S.ui;
+        const rows = filtered().sort((a, b) => (SORTERS[sort] || SORTERS.due)(a, b) * dir);
+        const th = (k, label) => `<th data-act="sort" data-k="${k}">${label}${sort === k ? (dir === 1 ? "🔼":"🔽"):""}</th>`;
+        $("content").innerHTML = '<div class="scroll"><table><thead><tr><th></th>' +
+            th("title","Task") + th("status", "Status") + th("priority","Priority") + th("assignee","Assignee") + th("due","Due") +
+            "</tr></thead><tbody>" +
+                (rows.map((t) =>
+                `<tr class="${t.status === "done" ? "done":""}" data-act="open" data-id="${t.id}">` +
+                    `<td><input type="checkbox" data-act="toggle" data-id="${t.id}" ${t.status === "done"? "checked":""} /></td>`+
+                    `<td class="t">${esc(t.title)}</td><td>${statusName(t.status)}</td><td>${prioName(t.priority)}</td>`+
+                    `<td>${esc(t.assignee) || "_"}</td><td>${dueBadge(t) || "_"}</td></tr>`).join("") ||
+                    '<tr><td colspan="6" class="empty">No tasks match your filters.</td></tr>') +
+                    "</tbody></table></div>";
+    }
+
+function bar(label, value, max, color, text) {
+    return `<div class="row"><span class="lbl" title="${esc(label)}">${esc(label)}</span>` +
+        `<div class="track"><div class="fill" style="width:${max ? (value / max) * 100 : 0}%; background:${color || "var(--accent)"}"></div></div>` +
+        `<span class="val">${text == null ? value : text}</span></div>`;
+}
+
+    function renderDash() {
+        const all = S.tasks;
+        const done = all.filter((t) => t.status === "done").length;
+        const overdue = all.filter(isOverdue).sort((a, b) => a.due.localeCompare(b.due));
+        const week = all.filter((t) => t.due && t.status !== "done" && daysUntil(t.due) >= 0 && daysUntil(t.due) <= 7);
+        const tile = (n, l, c) => `<div class="tile ${c ||""}"><b>${n}</b><span>${l}</span></div>`;
+
+        const names = [...new Set([...S.members, ...all.map((t) => t.assignee).filter(Boolean)])];
+        const load = names.map((n) => [n, all.filter((t) => t.assignee === n && t.status !== "done").length]);
+        const unassigned = all.filter((t) => !t.assignee && t.status !== "done").length;
+        if (unassigned) load.push(["Unassigned", unassigned]);
+        const maxLoad = Math.max(1, ...load.map((l) => l[1]));
+        const maxStat = Math.max(1, ...STATUSES.map(([k]) => all.filter((t) => t.status === k).length));
+
+        $("content").innerHTML =
+        '<div class="tiles">' +
+            tile(all.length, "Total tasks") + tile (all.filter((t) => t.status === "doing").length, "In progress")+
+            tile(all.length ? Math.round((done / all.length) * 100) + "%":"0%", "Completed") +
+            tile(week.length, "Due in 7 days") + tile(overdue.length, "Overdue", overdue.length ? "warn" : "") + "</div>" +
+            '<div class="grid2">' +
+            '<div class="box"><h3>Project progress</h3>' + S.projects.map((p) =>{
+            const ts = all.filter((t) => t.projectId === p.id), d = ts.filter((t) => t.status === "done").length;
+            return bar(p.name, d, ts.length, p.color, ts.length ? `${Math.round((d/ts.length) * 100)}%`: "_");
+
+            }
+        ).join("")+"</div>" +
+        '<div class="box"><h3>By status</h3>' +   STATUSES.map(([k, n]) => bar(n, all.filter((t) => t.status === k).length, maxStat)).join("")+"</div>"+
+        '<div class="grid2">' +
+            '<div class="box"><h3>Open tasks per person</h3>' + (load.map(([n, c]) => bar(n,c, maxLoad, "#a78bfa")).join("") || '<div class="empty"> No team members yet.</div>') + "</div>" + 
+            '<div class="box"><h3>Overdue</h3>' + (overdue.map((t) =>
+                `<div class="link" data-act="gotask" data-id="${t.id}"><span>${esc(t.title)}</span><span class="badge over">${fmtDate(t.due)}</span></div>`).join("") ||
+                '<div class="empty"> Nothing overdue 🎉</div>') + "</div></div>";
+    }
+
+    function render() {
+        renderSide();
+        renderHead();
+        ({board: renderBoard, list: renderList, dash: renderDash}[S.ui.view] || renderBoard)();
+    }
+    function commit() {save(); render();}
+
+    let draft = null;
+
+    function fillSelect(el, opts, value) {
+        el.innerHTML = opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("");
+        el.value = value;
+    }
+
+    function renderSubs() {
+        $("subs").innerHTML = draft.subtasks.map((s, i) => 
+        `<div class="sub-item ${s.done ? "d" : ""}"><input type="checkbox" data-act="subtoggle" data-i="${i}" ${s.done ? "checked" : ""} />` +
+            `<span>${esc(s.text)}</span><button type="button" class="ghost" data-act="subdel" data-i="${i}">X</button></div>`).join("");
+    }
+
+    function openTask(id, status) {
+        const t = id ? taskById(id) : null;
+        draft = {id: t ? t.id : null, subtasks: t ? t.subtasks.map((s) => ({...s})) : [] };
+        $("dlgTitle").textContent = t ? "Edit task" : "New task";
+        $("btnDelete").style.display = t ? "" : "none";
+        $("fTitle").value = t ? t.title : "";
+        $("fDesc").value = t ? t.desc : "";
+        fillSelect($("fStatus"), STATUSES, t ? t.status : status || "todo");
+        fillSelect($("fPriority"), PRIOS, t ? t.priority : "med");
+        $("fDue").value = t ? t.due : "";
+        const members = [...S.members];
+        if (t && t.assignee && !members.includes(t.assignee)) members.push(t.assignee);
+        fillSelect($("fAssignee"), [["","Unassigned"], ...members.map((m) => [m, m])], t ? t.assignee : "");
+        $("fTags").value = t ? t.tags.join(","): "";
+        $("subNew").value = "";
+        renderSubs();
+        $("dlg").showModal();
+        $("fTitle").focus();
+    }
+
+ 
+    function addSub() {
+    const text = $("subNew").value.trim();
+
+    if (!text) return;
+
+    draft.subtasks.push({
+        id: uid(),
+        text: text,
+        done: false
+    });
+
+    $("subNew").value = "";
+
+    renderSubs();
+}
+
+
+$("subNew").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+        e.preventDefault();
+        addSub();
+    }
+});
+
+    function saveTask() {
+    const title = $("fTitle").value.trim();
+    if (!title) return;
+    addSub ();
+    const data = {
+        title, desc: $("fDesc").value.trim(), status: $("fStatus").value, priority: $("fPriority").value,
+        due: $("fDue").value, assignee: $("fAssignee").value,
+        tags: $("fTags").value.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 8),
+        subtasks: draft.subtasks, updated: Date.now(),
+    };
+    if (draft.id) Object.assign(taskById(draft.id), data);
+    else S.tasks.push({id: uid(), projectId: S.ui.project, created: Date.now(), ...data });
+    $("dlg").close();
+    commit();
+    toast(draft.id ? "Task saved": "Task created");
+    }
+
+    function moveTask(id, status){
+        const t = taskById(id);
+        if (!t || t.status === status) return;
+        t.status = status;
+        t.updated = Date.now();
+        commit();
+    }
+
+    function newProject() {
+        const name = (prompt("Project name:") || "").trim();
+        if (!name) return;
+        const p = {id: uid(), name: name.slice(0, 40), color: COLORS[S.projects.length% COLORS.length]};
+        S.projects.push(p);
+        S.ui.project = p.id;
+        if (S.ui.view === "dash") S.ui.view = "board";
+        commit();
+    }
+
+    function deleteProject() {
+        const p = curProject(), n = S.tasks.filter((t) => t.projectId === p.id).length;
+        if (!confirm(`Delete "${p.name}" and its ${n} task${n === 1 ? "": "s"}?`)) return;
+
+        S.tasks = S.tasks.filter((t) => t.projectId !== p.id);
+        S.projects = S.projects.filter((x) => x.id !== p.id );
+        if (!S.projects.length) S.projects.push({id: uid(), name: "My project", color: COLORS[0]});
+        S.ui.project = S.projects[0].id;
+        commit();
+    }
+
+    function addMember() {
+        const name = (prompt("Team member name:") || "").trim().slice(0, 30);
+        if (!name) return;
+        if (S.members.some((m) => m.toLowerCase() === name.toLowerCase())) return toast ("Already on the team");
+        S.members.push(name);
+        commit();
+    }
+
+    function removeMember(name) {
+        if (!confirm(`Remove ${name}? Their tasks become unassigned.`)) return;
+        S.members = S.members.filter((m) => m !== name);
+        S.tasks.forEach((t) => {if (t.assignee === name) t.assignee = "";});
+        commit();
+    }
+
+function renameProject() {
+    const p = curProject();
+
+    if (!p) return;
+
+    const name = (prompt("New project name:", p.name) || "").trim();
+
+    if (!name) return;
+
+    p.name = name.slice(0, 40);
+
+    commit();
+
+    toast("Project renamed");
+}
+
+    function exportData() {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], {type: "application/json"}));
+        a.download = "taskflow-backup-" + todayStr() + ".json";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }
+
+    $("importFile").addEventListener("change", async (e) => {
+        const f= e.target.files[0];
+        e.target.value = "";
+        if (!f) return;
+        try{
+            const d = JSON.parse(await f.text());
+            if (!d || !Array.isArray(d.projects) || !d.projects.length || !Array.isArray(d.tasks)) throw new Error("not a TaskFlow file");
+            if (!confirm("Replace everything in TaskFlow with this backup?")) return;
+            S = normalize(d);
+            commit();
+            toast("Backup restored");
+        }catch (err) {
+            toast("Import failed: " + err.message);
+        }
+    });
+
+    document.addEventListener("click", (e) => {
+        const el = e.target.closest("[data-act]");
+        if (!el) return;
+        const act= el.dataset.act, id = el.dataset.id;
+        switch(act) {
+            case "proj": S.ui.project = id; if (S.ui.view === "dash") S.ui.view = "board"; commit(); break;
+            case "newproj": newProject(); break;
+            case "renameproj": renameProject(); break;
+            case "delproj": deleteProject(); break;
+            case "addmember": addMember(); break;
+            case "delmember": removeMember(el.dataset.name); break;
+            case "tab": S.ui.view = el.dataset.view; commit(); break;
+            case "newtask": openTask(null, el.dataset.status); break;
+            case "open": openTask(id); break;
+            case "mv": {
+                const t = taskById(id), i = STATUSES.findIndex((s) => s[0] === t.status) + Number(el.dataset.d);
+                if (STATUSES[i]) moveTask(id,STATUSES[i][0]);
+                break;
+            }
+            case "sort":
+                if  (S.ui.sort === el.dataset.k) S.ui.dir *= -1; else {S.ui.sort = el.dataset.k; S.ui.dir = 1; }
+                commit();
+                break;
+                case "gotask": {
+                    const t = taskById(id);
+
+                    if (!t) break;
+
+                    S.ui.project = t.projectId;
+                    S.ui.view = "board";
+
+                    commit();
+                    openTask(id);
+
+                    break;
+                }
+                case "export": exportData(); break;
+                case "import": $("importFile").click(); break;
+                case "subadd": addSub(); break;
+                case "subdel": draft.subtasks.splice(Number(el.dataset.i), 1); renderSubs(); break;
+                case "cancel": $("dlg").close(); break;
+                case "deltask":
+                if (draft.id && confirm("Delete this task?")) {
+                    S.tasks = S.tasks.filter((t) => t.id !== draft.id);
+                    $("dlg").close();
+                    commit();
+                    toast("Task deleted");
+                }
+                break;
+        }
+    });
+
+    document.addEventListener("change", (e) => {
+        const el = e.target;
+        if (el.dataset.act === "toggle") {
+            const t = taskById(el.dataset.id);
+            t.status = el.checked ? "done" : "todo";
+            t.updated = Date.now();
+            commit();
+        } else if (el.dataset.act == "subtoggle"){
+            draft.subtasks[Number(el.dataset.i)].done = el.checked;
+            renderSubs();
+        }
+    });
+
+    document.addEventListener("click", (e) => { if (e.target.dataset && e.target.dataset.act === "toggle") e.stopPropagation(); }, true);
+
+    $("form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    saveTask();
+    });
+
+let dragId = null;
+
+document.addEventListener("dragstart", (e) => {
+    const card = e.target.closest(".card");
+
+    if (!card) return;
+
+    dragId = card.dataset.id;
+
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", dragId);
+
+    card.classList.add("dragging");
+});
+
+document.addEventListener("dragover", (e) => {
+    const col = e.target.closest(".col");
+
+    if (!col) return;
+
+    e.preventDefault();
+    col.classList.add("over");
+});
+
+    document.addEventListener("dragend",() => {
+        dragId = null;
+        document.querySelectorAll(".dragging, .over").forEach((el) => el.classList.remove("dragging","over"));
+    });
+
+   document.addEventListener("dragleave", (e) => {
+    const col = e.target.closest(".col");
+
+    if (!col) return;
+
+    if (!col.contains(e.relatedTarget)) {
+        col.classList.remove("over");
+    }
+}); 
+
+    document.addEventListener("drop", (e) => {
+        const col = e.target.closest && e.target.closest(".col");
+        if (!col || !dragId) return;
+        e.preventDefault();
+        const id = dragId;
+        dragId = null;
+        moveTask(id, col.dataset.status);
+    });
+
+$("q").addEventListener("input", (e) => {
+    F.q = e.target.value;
+    render();
+});
+
+$("fPrio").addEventListener("change", (e) => {
+    F.prio = e.target.value;
+    render();
+});
+
+$("fWho").addEventListener("change", (e) => {
+    F.who = e.target.value;
+    render();
+});
+
+$("fHide").addEventListener("change", (e) => {
+    F.hide = e.target.checked;
+    render();
+});
+
+    render();
+        </script>
+    </body>
+
+</html>
