@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <title>StayDesk</title>
+        <style>
+            :root{
+                --bg:#0b1220;
+                --panel:#162032;
+                --panel2:#1e2b42;
+                --line:#2a3a55;
+                --txt:#e2e8f0;
+                --mut:#8b9ab5;
+                --acc:#2dd4bf;
+                --ok:#4ade80;
+                --warn:#fbbf24;
+                --bad:#f87171;
+            }
+            *{
+                box-sizing: border-box;
+            }
+            html, body{
+                height: 100%;
+                margin: 0;
+            }
+            body{
+                background: var(--bg);
+                color: var(--txt);
+                font: 14px "Segoe UI",system-ui, sans-serif;
+            }
+        </style>
+    </head>
+    <body>
+        <div id="app">
+            <aside id="nav"></aside>
+            <main>
+                <header id="top"></header>
+                <div id="view"></div>
+            </main>
+        </div>
+        <div id="modalHost"></div>
+        <div id="toast"></div>
+        <script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s === null ? "": s).replace(/[&<>""]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","":"&quot;","":"&#39;"}[c]));
+const r2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+const num = (v) => {const n = number(v); return Number.isFinite(n) ? n : 0; };
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const addDays = (iso, n) => {const d = new Date("iso + T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const addMonths = (iso, n) => {const d = new Date(iso.slice(0, 7) + "-01T00:00:00Z"); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 10); };
+const daysBetween = (a, b) =>  Math.round((new Date(b + "T00:00:00Z") - new Date(a + "T00:00:00Z"))/864e5);
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const dow = (iso)  => DOW[new Date(iso + "T00:00:00Z").getUTCDate()];
+const fmtDate = (iso) => (iso ? iso.slice(8, 10) + " " + MONTHS[Number(iso.slice(5, 7)) - 1] + " " + iso.slice(0, 4) : "");
+const shortDate = (iso) => (iso ? iso.slice(8, 10) + " " + MONTHS[Number(iso.slice(5, 7)) - 1] : "");
+const abbr = (n) => (Math.abs(n) >= 1e6 ? (n/1e6).toFixed(1) + "M" : Math.abs(n) >= 1e3 ? Math.round(n/1e3) + "k" : String(Math.round(n)));
+
+const KEY = "staydesk.v1";
+const blank = () => ({
+    v: 1,
+    set: {name: "My Hotel", cur:"KES",vat: 16, incl: true, inTime:"14:00", outTime:"10:00"},
+    seq: {n:0, res: 0, ord: 0},
+    types: [{id:"T1", name: "Standard",rate: 4500, cap: 2 }],
+    rooms: [], guest: [], res: [], menu: [], ord: [],
+});
+let DB = load();
+function load() {
+    try {
+        const d = JSON.parse(localStorage.getItem(KEY));
+        if (d && d.v ===1 && Array.isArray(d.res) && Array.isArray(d.rooms)) {const b = blank(); return Object.assign(b, d, {set: Object.assign(b.set, d.set) }); }
+    }catch (e) {}
+    return blank();
+}
+function save() {try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { toast("Storage is full. Export a backup!", true);} }
+const nid = (p) => p + ++DB.seq.n;
+function tx(fn) {
+    const snap = JSON.stringify(DB);
+    try {const r = fn(); save(); return r; }catch (e) {DB = JSON.parse(snap); throw e; }
+}
+const money = (n) => (n < 0 ? "-" : "") + DB.set.cur + " " + Math.abs(r2(n)).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigitsL: 2 });
+const PAY_NAME = {cash: "Cash", mpesa: "M-Pesa",card:"Card", bank: "Bank transfer"};
+
+
+
+render();
+</script>
+</body>
+</html>
