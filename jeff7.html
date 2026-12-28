@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Habit Tracker</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing: border-box;
+font-family: Arial, sans-serif;
+}
+header{
+position:sticky;
+top:0;
+}
+body{
+background: #f1f5f9;
+color:#1e293b;
+transition:0.3s;
+}
+header{
+background:#172554;
+color:white;
+padding:18px 25px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:10px;
+}
+header h1{
+color:#facc15;
+font-size:24px;
+}
+header button{
+padding:8px 12px;
+border:none;
+border-radius:5px;
+background:#facc15;
+cursor:pointer;
+}
+.layout{
+max-width:1000px;
+margin:auto;
+padding:25px 15px;
+display:grid;
+grid-template-columns:340px 1fr;
+gap: 20px;
+}
+.panel{
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 3px 10px rgba(0,0,0,0.08);
+}
+.panel h2{
+margin-bottom:15px;
+font-size:19px;
+}
+.add-form{
+display:flex;
+gap:8px;
+margin-bottom:18px;
+}
+.add-form input[type=text]{
+flex:1;
+min-width:0;
+padding:10px;
+border:1px solid #cbd5e1;
+border-radius:5px;
+font-size:15px;
+}
+.add-form input[type=color]{
+width:42px;
+height:42px;
+border:none;
+background:none;
+cursor:pointer;
+}
+.add-form button{
+padding:10px 14px;
+background:#2563eb;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+font-size:15px;
+}
+.cal-top{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:12px;
+gap:10px;
+}
+.cal-top button{
+padding:8px 14px;
+border:none;
+border-radius:5px;
+background:#2563eb;
+color:white;
+cursor:pointer;
+font-size:16px;
+}
+#calTitle{
+font-weight:bold;
+text-align:center;
+flex:1;
+}
+.habit{
+display:flex;
+align-items:center;
+gap:10px;
+padding:12px;
+border:2px solid transparent;
+border-radius:8px;
+background:#f8fafc;
+margin-bottom:10px;
+cursor:pointer;
+}
+.habit.selected{
+border-color:#2563eb;
+}
+.habit .info{
+flex:1;
+min-width:0;
+}
+.habit .name{
+font-weight:bold;
+overflow:hidden;
+text-overflow:ellipsis;
+white-space:nowrap;
+}
+.habit .streak{
+font-size:13px;
+color:#64748b;
+margin-top:3px;
+}
+.check{
+width:38px;
+height:38px;
+border-radius:50%;
+border:2px solid #cbd5e1;
+background: white;
+cursor:pointer;
+font-size:18px;
+flex-shrink:0;
+color:white;
+}
+.check.done{
+border-color:transparent;
+}
+.del{
+background:none;
+border:none;
+cursor:pointer;
+font-size:16px;
+color:#dc2626;
+}
+.stats{
+display:grid;
+grid-template-columns: repeat(3, 1fr);
+gap:10px;
+margin-bottom:15px;
+}
+.stat{
+background:#eff6ff;
+padding:12px;
+border-radius:8px;
+text-align:center;
+}
+.dow{
+text-align:center;
+font-size:12px;
+color:#64748b;
+font-weight:bold;
+padding:4px 0;
+}
+.day{
+aspect-ratio:1;
+border:none;
+border-radius: 8px;
+background:#e2e8f0;
+cursor:pointer;
+font-size:14px;
+color:#1e293b;
+}
+.day.empty{
+background: transparent;
+cursor:default;
+}
+.day.done{
+outline:3px solid #facc15;
+}
+.day.future{
+opacity:0.35;
+cursor:not-allowed;
+}
+.empty-msg{
+color:#64748b;
+text-align:center;
+padding:25px 10px;
+}
+
+body.dark{
+    background:#111827;
+    color:white;
+}
+body.dark .panel{
+background:#1f2937;
+}
+body.dark .habit{
+background:#374151;
+}
+body.dark .check{
+background:#1f2937;
+border-color:#4b5563;
+}
+body.dark .add-form input[type=text]{
+background:#374151;
+color: white;
+border-color:#4b5563;
+}
+body.dark .stat span,body.dark .habit .streak{
+color:white;
+}
+body.dark .day{
+background:#374151;
+color:white;
+}
+body.dark .day.empty{
+background:transparent;
+}
+
+@media(max-width:800px){
+.layout{grid-template-columns:1fr;}
+}
+.grid{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:8px;
+}
+</style>
+
+
+</head>
+
+<body>
+
+<header>
+
+<h1>🔥 Habit Tracker</h1>
+<button onclick="document.body.classList.toggle('dark')">🌙 Dark mode</button>
+
+</header>
+
+<div class="layout">
+
+<div class="panel">
+<h2>My Habits</h2>
+<form class="add-form" id="addForm">
+<input type="text" id="habitName" placeholder="New habit, e.g. Read 20 mins" maxlength="40">
+<input type="color" id="habitColor" value="#16a34a" title="Pick a color">
+<button type="submit">Add</button>
+</form>
+<div id="habitList"></div>
+</div>
+
+<div class="panel">
+<div class="cal-top">
+<button onclick="changeMonth(-1)">◀️</button>
+<div id="calTitle"></div>
+<button onclick="changeMonth(1)">▶️</button>
+</div>
+
+<div id="calBody"></div>
+</div>
+
+</div>
+
+<script>
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+let habits = load();
+let selectedId = habits.length ? habits[0].id : null;
+let viewY = new Date().getFullYear();
+let viewM = new Date().getMonth();
+
+function load(){
+try{
+return JSON.parse(localStorage.getItem("habits_data")) || [];
+}catch (e) {
+return[];
+}}
+
+function save(){
+try{
+localStorage.setItem("habits_data",JSON.stringify(habits));
+}catch (e) {}
+}
+
+function pad(n){return String(n).padStart(2, "0");}
+
+function fmt(d){
+return d.getFullYear() + "_" + pad(d.getMonth() + 1) + "_" + pad(d.getDate());
+}
+
+function parse(s){
+const p = s.split("_").map(Number);
+return new Date(p[0], p[1] -1, p[2], 12);
+}
+
+function addDays(s, n){
+const d = parse(s);
+d.setDate(d.getDate() + n);
+return fmt(d);
+}
+
+function todayStr(){return fmt(new Date());}
+
+function currentStreak(dates){
+    const set = new Set(dates);
+    let day = todayStr();
+    let count = 0;
+
+    if (!set.has(day)){
+        day = addDays(day, -1);
+    }
+
+    while(set.has(day)){
+        count++;
+        day = addDays(day, -1);
+    }
+
+    return count;
+}
+
+function bestStreak(dates){
+const sorted = [...new Set(dates)].sort ();
+let best = 0, run = 0, prev = null;
+sorted.forEach(d => {
+run = (prev && addDays(prev, 1) === d) ? run + 1 : 1;
+if (run > best) best = run;
+prev = d;
+});
+return best;
+}
+document.getElementById("addForm").addEventListener("submit", function(e){
+e.preventDefault();
+const input = document.getElementById("habitName");
+const name = input.value.trim();
+if (name ==="") return;
+
+const habit= {
+id: Date.now(),
+name: name,
+color: document.getElementById("habitColor").value,
+dates:[]
+};
+
+habits.push(habit);
+selectedId = habit.id;
+input.value = "";
+save();
+render();
+});
+
+function toggleDate(habit, dateStr){
+const i = habit.dates.indexOf(dateStr);
+if (i === -1) habit.dates.push(dateStr);
+else habit.dates.splice(i, 1);
+save();
+render();
+}
+
+function deleteHabit(habit){
+if (!confirm("Delete " + habit.name + " and all its history?")) return;
+habits = habits.filter(h => h.id !== habit.id);
+if (selectedId === habit.id) selectedId = habits.length ? habits[0].id : null;
+save();
+render();
+}
+
+function changeMonth(step){
+viewM += step;
+if (viewM < 0) {viewM = 11; viewY--;}
+if (viewM > 11) {viewM = 0; viewY++;}
+renderCalendar ();
+}
+
+function renderHabits(){
+const list = document.getElementById("habitList");
+list.innerHTML = "";
+
+if (habits.length === 0){
+list.innerHTML = '<p class="empty-msg">No habits yet. Add your first one above.</p>';
+return;
+}
+
+const today = todayStr();
+
+habits.forEach(h => {
+const row = document.createElement("div");
+row.className = "habit" + (h.id === selectedId ? "selected" : "");
+row.onclick = () =>{selectedId = h.id; render();};
+
+const check = document.createElement("button");
+const doneToday = h.dates.includes(today);
+check.className ="check" + (doneToday ? " done" : "");
+check.textContent = doneToday ? "✔️":"";
+if (doneToday) check.style.background = h.color;
+check.title ="Mark today";
+check.onclick = (e) => {e.stopPropagation(); toggleDate(h, today);};
+
+const info =document.createElement("div");
+
+info.className = "info";
+
+const name = document.createElement("div");
+name.className = "name";
+name.textContent = h.name;
+
+const streak = document.createElement("div");
+streak.className = "streak";
+streak.textContent = "🔥" + currentStreak(h.dates) +
+"day streak | Best: " + bestStreak(h.dates);
+
+info.append(name,streak);
+
+const del = document.createElement("button");
+del.className ="del";
+del.textContent ="🗑️";
+del.title ="Delete habit";
+del.onclick = (e) =>{e.stopPropagation(); deleteHabit(h);};
+
+row.append(check, info, del);
+list.appendChild(row);
+});
+}
+
+function renderCalendar(){
+const body = document.getElementById("calBody");
+const title = document.getElementById("calTitle");
+const habit = habits.find(h => h.id === selectedId);
+
+body.innerHTML ="";
+
+if (!habit) {
+title.textContent = MONTHS[viewM] + "" + viewY;
+body.innerHTML = '<p class="empty-msg">Add a habit to see its calendar.</p>';
+return;
+}
+
+title.textContent = habit.name + "_" + MONTHS[viewM] + "" + viewY;
+
+const today = todayStr();
+const set = new Set(habit.dates);
+const daysInMonth = new Date(viewY, viewM + 1, 0).getDate();
+const offset = (new Date(viewY, viewM, 1).getDay() + 6) % 7;
+
+let doneThisMonth = 0, elapsed = 0;
+for (let d= 1; d <= daysInMonth; d++){
+const s = viewY + "_" + pad(viewM + 1) + "_" + pad(d);
+if (s <= today) elapsed++;
+if (set.has(s)) doneThisMonth++;
+}
+const rate = elapsed ? Math.round(doneThisMonth / elapsed * 100) : 0;
+
+const stats = document.createElement("div");
+stats.className = "stats";
+stats.innerHTML = 
+'<div class="stat"><b>' + currentStreak(habit.dates) +'</b><span>Current streak</span></div>'+
+'<div class="stat"><b>' + bestStreak(habit.dates) +'</b><span>Best streak</span></div>'+
+'<div class="stat"><b>' + rate +'%</b><span>This month</span></div>';
+body.appendChild(stats);
+
+const grid = document.createElement("div");
+grid.className ="grid";
+
+["Mon","Tue","Wed","Thur","Fri","Sat","Sun"].forEach(n => {
+const h = document.createElement("div");
+h.className = "dow";
+h.textContent = n;
+grid.appendChild(h);
+});
+
+for (let i= 0; i<offset; i++){
+const e = document.createElement("button");
+e.className = "day empty";
+e.disabled = true;
+grid.appendChild(e);
+}
+
+for (let d = 1; d <= daysInMonth; d++){
+const s = viewY + "_" + pad(viewM + 1) + "_" + pad(d);
+const cell = document.createElement("button");
+cell.className = "day";
+cell.textContent = d;
+
+if (set.has(s)){
+cell.classList.add("done");
+cell.style.background = habit.color;
+}
+if(s === today) cell.classList.add("today");
+
+if (s > today) {
+cell.classList.add("future");
+cell.disabled =true;
+}else{
+cell.onclick = () => toggleDate(habit, s);
+}
+
+grid.appendChild(cell);
+}
+body.appendChild(grid);
+}
+function render(){
+    renderHabits();
+    renderCalendar();
+}
+
+render();
+
+</script>
+
+</body>
+
+</html>
