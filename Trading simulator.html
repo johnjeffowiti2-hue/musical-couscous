@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <title>Market Sandbox</title>
+        <style>
+            *{
+                box-sizing: border-box;
+            }
+            body{
+                margin: 0;
+                padding: 10px;
+                background: #0b1220;
+                color: #e2e8f0;
+                font-family: "Segoe UI", system-ui, sans-serif;
+                font-size: 14px;
+            }
+            .wrap{
+                max-width: 1150px;
+                margin: 0 auto;
+            }
+            header{
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            h1{
+                font-size: 1.25rem;
+                margin: 0;
+            }
+            h2{
+                font-size: .78rem;
+                opacity: .7;
+                margin: 0 0 8px;
+                letter-spacing: .05rem;
+                text-transform: uppercase;
+            }
+            .disc{
+                font-size: .78rem;
+                opacity: .65;
+                margin: 6px 0 10px;
+            }
+            .ctl{
+                display: flex;
+                gap: 6px;
+                align-items: center;
+            }
+            .ctl select{
+                width: auto;
+                padding: 8px;
+            }
+            button, select, input{
+                font: inherit;
+            }
+            button{
+                background: #334155;
+                color: #e2e8f0;
+                border:none;
+                border-radius: 8px;
+                padding: 8px 12px;
+                cursor: pointer;
+            }
+            select, input{
+                background: #0b1220;
+                color: #e2e8f0;
+                border: 1px solid #475569;
+                border-radius: 8px;
+                padding: 9px;
+                width: 100%;
+            }
+            input:disabled{
+                opacity:.45;
+            }
+            .panel{
+                background: #162032;
+                border-radius: 12px;
+                padding: 12px;
+                margin-bottom: 12px;
+            }
+            .grid{
+                display: grid;
+                grid-template-columns: 1.6fr 1fr;
+                gap: 12px;
+            }
+            .two{
+                display:grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+            }
+            .two .panel{
+                margin-bottom: 0;
+            }
+            .symtabs {
+                display: flex;
+                gap: 6px;
+                overflow-x: auto;
+                margin-bottom: 12px;
+            }
+            .symtab{
+                flex: 1 0 auto;
+                min-width: 100px;
+                text-align: left;
+                padding: 8px 10px;
+                border: 2px solid transparent;
+            }
+            .symtab.on{
+                border-color: #38bdf8;
+            }
+            .symtab b{
+                display: block;
+            }
+            .ph{
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                margin-bottom: 6px;
+                flex-wrap: wrap;
+            }
+            .bh{
+                display: flex;
+                justify-content: space-between;
+                padding: 0 6px 4px;
+                font-size: .72rem;
+                opacity: .55;
+            }
+            .seg{
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+                margin-bottom: 8px;
+            }
+            .seg .buy.on{
+                background: #15803d;
+            }
+            .seg .sell.on{
+                background: #b91c1c;
+            }
+            label{
+               display: block;
+               font-size: .8rem;
+               opacity: .85;
+               margin-bottom: 8px; 
+            }
+            .go{
+                width: 100%;
+                font-weight: 700;
+                padding: 12px;
+            }
+            .go.buy{
+                background: #15803d;
+            }
+            .go.sell{
+                background: #b91c1c;
+            }
+            .meta{
+                font-size: .78rem;
+                opacity: .75;
+                margin: 4px 0;
+                min-height: 1.1em;
+            }
+            .msg{
+                font-size: .85rem;
+                min-height: 1.3em;
+                margin-top: 6px;
+            }
+            .msg.err{
+                color:#fca5a5;
+            }
+            .msg.ok{
+                color: #86efac;
+            }
+            .tiles{
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+            .tile{
+                background: #1e2b42;
+                border-radius: 10px;
+                padding: 8px 10px;
+            }
+            .tile b {
+                display: block;
+                font-size: 1rem;
+                font-variant-numeric: tabular-nums;
+            }
+            .tile span {
+                font-size: .72rem;
+                opacity: .7;
+            }
+            .tabs{
+                display: flex;
+                gap: 6px;
+                margin-bottom: 8px;
+                flex-wrap: wrap;
+            }
+            .tabs button.on{
+                background: #2563eb;
+            }
+            .scroll{
+                overflow-x: auto;
+            }
+            #toast{
+                position: fixed;
+                left: 50%;
+                bottom: 18px;
+                transform: translate(-50%);
+                background: #38bdf8;
+                color:#0b1220;
+                padding: 10px 18px;
+                border-radius: 20px;
+                font-weight: 600;
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity .2s;
+                max-width: 92vw;
+                text-align: center;
+            }
+            #toast.show{
+                opacity: 1;
+            }
+            @media (max-width: 860px) {.grid, .two { grid-template-columns: 1fr;} .two .panel{ margin-bottom: 12px;}}
+            .up{
+                color: #4ade80;
+            }
+           .down {
+            color: #f87171;
+           }
+           canvas{
+            width: 100%;
+            height: 230px;
+            display: block;
+           }
+          canvas.eq{
+            height: 160px;
+          }
+          .lvl{
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            padding: 3px 6px;
+            cursor: pointer;
+            font-variant-numeric: tabular-nums;
+            overflow: hidden;
+            border-radius: 3px;
+          }
+          .lvl i {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            opacity: .22;
+          }
+          .lvl.ask i {
+            background: #f87171;
+          }
+          .lvl.bid i{
+            background: #4ade80;
+          }
+          .lvl span {
+            position: relative;
+          }
+          .lvl.ask .px{
+            color: #f87171;
+          }
+          .lvl.bid .px{
+            color: #4ade80;
+          }
+          .spread{
+            text-align: center;
+            font-size: .78rem;
+            opacity: .75;
+            padding: 5px 0;
+            margin: 3px 0;
+            border-top: 1px solid #334155;
+            border-bottom: 1px solid #334155;
+          }
+          .trade{
+            display: flex;
+            justify-content: space-between;
+            padding: 2px 6px;
+            font-size: .85rem;
+            font-variant-numeric: tabular-nums;
+          }
+         table{
+            width: 100%;
+            border-collapse: collapse;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+         }
+         th, td{
+            padding: 6px 8px;
+            text-align: right;
+            border-bottom: 1px solid #243247;
+         }
+         th:first-child, td:first-child{
+            text-align: left;
+         }
+         th{
+            font-size: .72rem;
+            opacity: .65;
+            font-weight: 600;
+         }
+         tr[data-sym]{
+           cursor: pointer;
+         }
+         td button {
+            padding: 3px 8px;
+            background: #7f1d1d;
+         }
+         .empty{
+            opacity: .6;
+            padding: 10px 4px;
+         }
+
+        </style>
+    </head>
+    <body>
+        <div class="wrap">
+            <header>
+                <h1>📈 Market Sandbox</h1>
+                <div class="ctl">
+                    <button id="pauseBtn">⏸️ Pause</button>
+                    <select id="speed">
+                        <option value="1">1x</option>
+                        <option value="3">3x</option>
+                        <option value="8">8x</option>
+                    </select>
+                    <button id="resetBtn">Reset</button>
+                </div>
+            </header>
+            <p class="disc">Simulated market with play money. Prices are randomly generated: this is not real market data or financial advice.</p>
+
+            <div class="symtabs" id="tabs"></div>
+
+            <div class="grid">
+                <section>
+                    <div class="panel">
+                        <div class="ph"><b id="symTitle"></b><span id="symPrice"></span></div>
+                        <canvas id="chart"></canvas>
+                    </div>
+                    <div class="two">
+                        <div class="panel">
+                            <h2>Order Book</h2>
+                            <div class="bh"><span>Price</span><span>Shares</span></div>
+                            <div id="book"></div>
+                        </div>
+                        <div class="panel">
+                            <h2>Recent trades</h2>
+                            <div class="bh"><span>Price</span><span>Shares</span><span>Time</span></div>
+                            <div id="tape"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section>
+                    <div class="panel">
+                        <h2>Order ticket <span id="tkSym"></span></h2>
+                        <div class="seg">
+                            <button id="buyTab" class="buy on">Buy</button>
+                            <button id="sellTab" class="sell">Sell</button>
+                        </div>
+                        <label>Order type
+                            <select id="type">
+                                <option value="market">Market (fill now)</option>
+                                <option value="limit">Limit (set a price)</option>
+                            </select>
+                        </label>
+                        <label>Shares<input id="qty" type="number"  min="1" step="1" value="10" /></label>
+                        <label>Limit price <input id="price" type="number" min="0.01" step="0.01" disabled /></label>
+                        <div class="meta" id="est"></div>
+                        <button id="submit" class="go buy">Buy</button>
+                        <div class="msg" id="msg"></div>
+                        <div class="meta" id="avail"></div>
+                    </div>
+                    <div class="panel">
+                        <h2>Portfolio</h2>
+                        <div class="tiles" id="tiles"></div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="panel">
+                <div class="tabs">
+                    <button id="tabPos" data-t="pos" class="on">Positions</button>
+                    <button id="tabOrd" data-t="ord">Open orders</button>
+                    <button id="tabFil" data-t="fil">Fills</button>
+                </div>
+                <div class="scroll" id="tbl"></div>
+            </div>
+
+            <div class="panel">
+            <h2>Equity curve</h2>
+            <canvas id="eq" class="eq"></canvas>
+        </div>
+        </div>
+        <div id="toast"></div>
+
+        <script>
+
+    const START_CASH = 100000;
+    const SAVE_KEY = "marketSandbox.v1";
+    const SYMBOLS = ["ACME", "BYTE", "KOPA", "SOLR"];
+    const META = {
+        ACME: {name: "Acme Industries", price: 100, vol: 0.25},
+        BYTE: {name: "Byte Systems", price: 250, vol: 0.4},
+        KOPA: {name: "Kopa Foods", price: 45, vol: 0.2},
+        SOLR: {name: "Solar Energy", price: 18, vol: 0.6},
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const r2 = (x) => Math.round(x * 100) / 100;
+    const cents = (p) => Math.round(p * 100);
+    const money = (n) => {
+        const v = Math.round(n * 100) / 100;
+        return (v < 0 ? "-$" : "$") + Math.abs(v).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    };
+    const fmtlnt = (n) => Math.round(n).toLocaleString("en-US");
+    const pct = (n) => (n >= 0 ? "+" : "") + n.toFixed(2) + "%";
+    const cls = (n) => (n > 0.004 ? "up" : n < -0.004 ? "down":"");
+    const clock = (ts) => new Date(ts).toLocaleTimeString([], {hour12: false});
+    const okNum = (n) => typeof n === "number" && isFinite(n);
+    function randn() {
+        let u = 0, v =0;
+        while (!u) u = Math.random();
+        while(!v) v = Math.random();
+        return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    }
+    let toastT;
+    function note(t) {
+        const el = $("toast");
+        el.textContent = t;
+        el.classList.add("show");
+        clearTimeout(toastT);
+        toastT = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    let cash = START_CASH, realized = 0, pos = {}, fills = [], equityHist = [];
+    let saved = null;
+    try {saved = JSON.parse(localStorage.getItem(SAVE_KEY));} catch (e) {saved = null;}
+    if (saved && okNum(saved.cash) && okNum(saved.realized)){
+        cash = saved.cash;
+        realized = saved.realized;
+        pos = saved.pos && typeof saved.pos === "object" ? saved.pos : {};
+        fills = Array.isArray(saved.fills) ? saved.fills  : [];
+
+        equityHist = Array.isArray(saved.equityHist)
+        ? saved.equityHist.filter(okNum): [];
+    }
+    Object.keys(pos).forEach((s) => {
+        const p = pos[s];
+        if (!SYMBOLS.includes(s) || !p || !okNum(p.qty) || !okNum(p.avg) || p.qty <= 0) delete pos[s];
+    });
+
+    const market = {};
+    SYMBOLS.forEach((s) => {
+        const ok = saved && saved.prices && okNum(saved.prices[s]) && saved.prices[s] > 0;
+        const start = ok ? saved.prices[s] : META[s].price;
+        market[s] = {
+            base: META[s].price, fair: start, sigma: META[s].vol * 0.004,
+            open: start, last: start, bids: [], asks: [], trades: [], hist: [], volume: 0,
+        };
+    });
+    let seq = 0;
+
+    function rest(o) {
+        const m = market[o.sym];
+        const arr = o.side === "buy" ? m.bids : m.asks;
+        arr.push(o);
+        arr.sort(o.side === "buy"
+            ? (a, b) => b.price - a.price || a.id - b.id
+            :(a, b) => a.price - b.price || a.id - b.id);
+    }
+
+    function applyFill(sym, side, px, q){
+        let pnl = null;
+        const p = pos[sym] || {qty:0, avg: 0};
+        if (side === "buy") {
+            p.avg = (p.avg * p.qty + px * q) / (p.qty + q);
+            p.qty += q;
+            cash = r2(cash - px * q);
+        }else{
+            pnl = r2((px - p.avg) * q);
+            realized = r2(realized + pnl);
+            p.qty -= q;
+            cash = r2(cash + px * q);
+            if (p.qty === 0) p.avg = 0;
+        }
+        if (p.qty>0) pos[sym] = p; else delete pos[sym];
+        fills.unshift({ts: Date.now(), sym, side, px, qty:q, pnl});
+        if (fills.length > 200) fills.pop();
+    }
+
+    function recordTrade(sym, px, q, taker, maker) {
+        const m = market[sym];
+        m.last = px;
+        m.volume += q;
+        m.trades.unshift({ts: Date.now(), px, q, side: taker.side});
+        if (m.trades.length > 40) m.trades.pop();
+        if (taker.owner === "you") {
+            applyFill(sym, taker.side, px, q);
+            taker.filled += q;
+            taker.cost += px * q;
+        }
+        if (maker.owner === "you") {
+            applyFill(sym, maker.side, px, q);
+            note(`Your order filled: ${maker.side === "buy" ? "bought" : "sold"} ${q} ${sym} @ ${money(px)}`);
+            maker.filled += q;
+            maker.cost += px * q;
+        }
+    }
+
+    function submit(order) {
+    const m = market[order.sym];
+
+    order.id = ++seq;
+    order.remaining = order.qty;
+    order.filled = 0;
+    order.cost = 0;
+
+    const opp = order.side === "buy" ? m.asks : m.bids;
+    let i = 0;
+
+    while (order.remaining > 0 && i < opp.length) {
+        const best = opp[i];
+
+        if (order.type === "limit") {
+            if (order.side === "buy" ? best.price > order.price : best.price < order.price) break;
+        }
+
+        if (best.owner === "you" && order.owner === "you") {
+            i++;
+            continue;
+        }
+
+        const q = Math.min(order.remaining, best.remaining);
+
+        order.remaining -= q;
+        best.remaining -= q;
+
+        recordTrade(order.sym, best.price, q, order, best);
+
+        if (best.remaining === 0) {
+            opp.splice(i, 1);
+        }
+    }
+
+    if (order.remaining > 0 && order.type === "limit") {
+        rest(order);
+    }
+
+    return order;
+}
+    function estimate(sym, side,qty){
+        const book = side ==="buy" ? market[sym].asks : market[sym].bids;
+        let left = qty, cost = 0;
+        for (const o of book) {
+            if (o.owner === "you") continue;
+            const q = Math.min(left, o.remaining);
+            cost += q * o.price;
+            left -= q;
+            if (!left) break;
+        }
+        return {filled: qty - left, cost };
+    }
+
+    function botTick(sym){
+        const m = market[sym];
+        const z = randn();
+        m.fair = Math.max(1, m.fair * Math.exp(m.sigma * z) + (m.base - m.fair) * 0.0004);
+        const step = Math.max(0.01, r2(m.fair * 0.0006));
+        const mid = r2(Math.round(m.fair / step) * step);
+        const lo = mid - step * 9.5, hi = mid + step * 9.5;
+
+        m.bids = m.bids.filter((o) => o.owner === "you" || (o.price <= mid - step * 0.99 && o.price >= lo));
+        m.asks = m.asks.filter((o) => o.owner === "you" || (o.price >= mid + step * 0.99 && o.price <= hi));
+
+        if (Math.random() < 0.15){
+            const bots = m.bids.concat(m.asks).filter((o) => o.owner === "bot");
+            if (bots.length){
+                const dead = bots[Math.floor(Math.random() * bots.length)];
+                m.bids = m.bids.filter((o) => o !== dead);
+                m.asks = m.asks.filter((o) => o !== dead);
+            }
+        }
+
+        for (let k=1; k <= 8; k++){
+            for (const side of ["buy","sell"]){
+                const px = r2(side === "buy" ? mid - step * k : mid + step * k);
+                if (px <= 0) continue;
+                const book = side === "buy" ? m.bids : m.asks;
+                let have = 0;
+                for (const o of book) if (o.owner === "bot" && o.price === px) have += o.remaining;
+                const target = Math.max(1, Math.round((6000 + Math.random() * 9000) / px));
+                if (have < target * 0.4) submit({sym, side, type: "limit", price: px, qty: target, owner: "bot"});
+            }
+        }
+
+        const n = Math.random() < 0.7 ? 1 : 2;
+        for (let t = 0; t < n; t++){
+            const buyProb = 0.5 + 0.35 * Math.tanh (z* 1.5);
+            const side = Math.random() < buyProb ? "buy":"sell";
+            const qty = Math.max(1, Math.round((800 + Math.random() * 7000) / m.fair));
+            submit({ sym, side, type: "market", qty, owner: "bot"});
+        }
+    }
+
+    function marketTick() {
+        SYMBOLS.forEach((s) => {
+            botTick(s);
+
+            const m= market[s];
+            m.hist.push(m.last);
+
+            if (m.hist.length > 300) {
+                m.hist.shift()
+            }
+        });
+    }
+
+    function userOrders() {
+        const out = [];
+        SYMBOLS.forEach((s) => {
+            market[s].bids.concat(market[s].asks).forEach((o) => {if (o.owner === "you") out.push(o); });
+        });
+        return out.sort((a, b) => b.id - a.id);
+    }
+    const reservedCash = () => userOrders().filter((o) => o.side === "buy").reduce((a, o) => a + o.price * o.remaining, 0);
+    const reservedShares = (sym) => userOrders().filter((o) => o.side === "sell" && o.sym === sym).reduce((a, o) => a + o.remaining, 0);
+    const availCash = () => r2(cash - reservedCash());
+    const availShares = (sym) => (pos[sym] ? pos[sym].qty : 0) - reservedShares(sym);
+    const holdingsValue = () => Object.keys(pos).reduce((a, s) => a + pos[s].qty * market[s].last, 0);
+    const equityNow = () => r2(cash + holdingsValue());
+    const unrealizedNow = () => Object.keys(pos).reduce((a, s) => a + (market[s].last - pos[s].avg) * pos[s].qty, 0);
+
+    let cur = "ACME", formSide = "buy", tab = "pos";
+    let paused = false, speed = 1, timer = null, lastTbl = "";
+
+    function msg(text, isErr) {
+        const el = $("msg");
+        el.textContent = text;
+        el.className = "msg " + (isErr ? "err" : "ok");
+    }
+    function resetPrice() {$("price").value = market[cur].last.toFixed(2);}
+    function selectSym(s) {cur = s; resetPrice(); renderAll(); }
+
+    function placeOrder() {
+        const sym = cur, side = formSide, type = $("type").value;
+        const qty = Math.floor(Number($("qty").value));
+        if (!(qty >= 1)) return msg("Enter a whole number of shares (1 or more).", true);
+        let price = null;
+        if (type === "limit") {
+            price = r2(Number($("price").value));
+            if (!(price > 0)) return msg("Enter a limit price.", true);
+        }
+        if (side === "buy") {
+            let need;
+            if (type === "limit") need = price * qty;
+            else{
+                const e = estimate(sym, "buy", qty);
+                if (e.filled === 0) return msg("No sellers available right now.", true);
+                need = e.cost;
+            }
+            if (need > availCash() + 1e-9) return msg(`Not enough cash: need ${money(need)}, available ${money(availCash())}.`, true);
+        }else {
+            const have = availShares(sym);
+            if (qty > have) return msg(`You can sell at most  ${fmtlnt(Math.max(0, have))} ${sym} (open sell orders reserve shares).`,true);
+            if (type === "market" && estimate(sym, "sell", qty).filled === 0) return msg("No buyers available right now.", true);
+        }
+        const o = submit({sym, side, type, price, qty, owner: "you"});
+        const avg = o.filled ? o.cost / o.filled:0;
+        const verb = side === "buy" ? "Bought" : "Sold";
+        if (type === "market") {
+            if (!o.filled) msg("No liquidity: nothing was filled.", true);
+            else if (o.filled < qty) msg(`${verb} ${o.filled} of ${qty} ${sym} @avg ${money(avg)}. The rest was cancelled (the book ran out).`,false);
+            else msg(`${verb} ${qty} ${sym} @ avg ${money(avg)}.`,false);
+        }else if (o.filled === qty) msg (`${verb} ${qty}  ${sym} @ avg ${money(avg)}.`,false);
+        else if (o.filled) msg(`${verb} ${o.filled} of ${qty} ${sym} at an average of ${money(avg)}; ${o.remaining} resting at ${money(price)}.`,false);
+        else msg(`Limit order placed: ${side} ${qty} ${sym} @ ${money(price)}. It fills if the market reaches that price.`,false);
+        save();
+        renderAll();
+    }
+
+    function cancelOrder(id) {
+        SYMBOLS.forEach((s) => {
+            const m = market[s];
+            m.bids = m.bids.filter((o) => o.id !== id);
+            m.asks = m.asks.filter((o) => o.id !== id);
+        });
+        renderAll();
+    }
+
+    function resetAccount() {
+        if (!confirm("Reset to $100000 cash and clear all positions, orders and history?")) return;
+        SYMBOLS.forEach((s) => {
+            const m = market[s];
+            m.bids = m.bids.filter((o) => o.owner !== "you");
+            m.asks = m.asks.filter((o) => o.owner !== "you");
+        });
+        cash = START_CASH; realized = 0; pos = {}; fills = []; equityHist = [START_CASH];
+        save();
+        renderAll();
+        msg("Account reset.", false);
+    }
+
+    function drawSeries(cv, data, o) {
+        const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h= cv.clientHeight;
+        if (!w || !h) return;
+        if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+            cv.width = Math.round(w * dpr);
+            cv.height = Math.round(h * dpr);
+        }
+        const c = cv.getContext("2d");
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        c.clearRect(0, 0, w, h);
+        if (data.length < 2) return;
+        const lines = o.lines || [];
+        let mn = Math.min(...data), mx = Math.max(...data);
+        if (o.extend) lines.forEach((l) => {mn = Math.min(mn, l.y); mx = Math.max(mx, l.y);});
+        const pad = (mx - mn) * 0.12 || mx * 0.002 || 1;
+        mn -= pad; mx += pad;
+        const L = 6, R = 64, T = 8, B = 8, pw = w - L - R, ph = h - T - B;
+        const X = (i) => L + (pw * i) / (data.length - 1);
+        const Y = (v) => T + ph * (1 - (v - mn) / (mx - mn));
+        const f = o.fmt || ((v) => v.toFixed(2));
+
+        c.font = "11px system-ui, sans-serif";
+        c.textBaseline = "middle";
+        c.lineWidth = 1;
+        for (let g = 0; g <= 4; g++) {
+            const v = mn + ((mx - mn) *g)/4, y = Y(v);
+            c.strokeStyle = "#243247";
+            c.beginPath(); c.moveTo(L, y); c.lineTo(w - R, y); c.stroke();
+            c.fillStyle = "#7c8aa5";
+            c.fillText(f(v), w - R + 6, y);
+        }
+        c.beginPath();
+        data.forEach((v, i) => {
+          if ( i === 0) {
+            c.moveTo(X(i), Y(v));
+          }else{
+            c.lineTo(X(i), Y(v));
+          }
+        });
+        
+        c.strokeStyle = o.color; c.lineWidth = 2;
+        c.stroke();
+        c.lineTo(X(data.length - 1), h - B); c.lineTo(X(0), h - B); c.closePath();
+        const gr = c.createLinearGradient(0, T, 0, h);
+        gr.addColorStop(0, o.color + "55");
+        gr.addColorStop(1, o.color + "00");
+        c.fillStyle = gr; c.fill();
+
+        lines.forEach((l) => {
+            if (l.y < mn || l.y > mx) return;
+            const y = Y(l.y);
+            c.setLineDash([5,4]); c.strokeStyle = l.color; c.lineWidth = 1;
+            c.beginPath(); c.moveTo(L, y); c.lineTo(w - R, y); c.stroke();
+            c.setLineDash([]);
+            c.fillStyle = l.color;
+            c.fillText(l.label, L + 4, y - 8);
+        });
+
+        const last = data[data.length - 1], ly = Y(last);
+        c.fillStyle = o.color;
+        c.fillRect(w - R + 2, ly - 9, R - 4, 18);
+        c.fillStyle = "#0b1220";
+        c.font = "bold 11px system-ui, sans-serif";
+        c.fillText(f(last), w - R + 6, ly);
+    }
+
+    function renderChart() {
+        const m = market[cur], ch = (m.last / m.open - 1) * 100;
+        $("symTitle").textContent = `${cur} . ${META[cur].name}`;
+        $("symPrice").innerHTML = `<b class="${cls(ch)}" style="font-size:1.2rem">${money(m.last)}</b><span class="${cls(ch)}">${pct(ch)}</span>`;
+        const lines = [];
+        if (pos[cur]) lines.push({y: pos[cur].avg, color: "#fbbf24",label: "your avg " + pos[cur].avg.toFixed(2) });
+        drawSeries($("chart"), m.hist, {color: m.hist[m.hist.length - 1] >= m.hist[0] ? "#4ade80":"#f87171", lines });
+    }
+
+    function renderTabs() {
+    document.querySelectorAll(".symtab").forEach((b) => {
+        const s = b.dataset.s;
+        const m = market[s];
+        const change = (m.last / m.open - 1) * 100;
+
+        b.classList.toggle("on", cur === s);
+
+        b.innerHTML = `
+            <b>${s}</b>
+            <span>${money(m.last)}</span>
+            <small class="${cls(change)}">${pct(change)}</small>
+        `;
+    });
+}
+    function levels(arr){
+        const map = new Map();
+        for (const o of arr) {
+            const k = cents(o.price);
+            const L = map.get(k) || {px: o.price, qty: 0, mine: false};
+            L.qty += o.remaining;
+            if (o.owner === "you") L.mine = true;
+            map.set(k, L);
+        }
+        return [...map.values()];
+    }
+
+    function renderBook(){
+        const m = market[cur];
+        const asks = levels(m.asks).slice(0,8), bids = levels(m.bids).slice(0,8);
+        const maxQ = Math.max(1, ...asks.map((l) => l.qty), ...bids.map((l) => l.qty));
+        const row = (l, side) =>
+        `<div class="lvl ${side}" data-px="${l.px.toFixed(2)}" data-side="${side}">` +
+            `<i style ="width:${((l.qty / maxQ) * 100).toFixed(0)}%"></i>` +
+            `<span class="px">${l.px.toFixed(2)}${l.mine ? "💠":""}</span><span>${fmtlnt(l.qty)}</span></div>`;
+            let spread = "No spread";
+            if (m.asks[0] && m.bids[0]) {
+                const sp = m.asks[0].price - m.bids[0].price;
+                spread = `Spread ${money(sp)} (${((sp / m.bids[0].price) * 100).toFixed(2)}%)`;
+            }
+            $("book").innerHTML = 
+            asks.slice().reverse().map((l) => row(l, "ask")).join("") +
+            `<div class="spread">${spread}</div>` +
+            bids.map((l) => row(l, "bid")).join("");
+    }
+
+    function renderTape() {
+        $("tape").innerHTML = market[cur].trades.slice(0, 16).map((t) =>
+        `<div class="trade"><span class="${t.side === "buy" ?"up":"down"}">${t.px.toFixed(2)}</span>` +
+            `<span>${fmtlnt(t.q)}</span><span style="opacity:.55">${clock(t.ts)}</span></div>`
+        ).join("") || '<div class="empty">No trades yet</div>';
+    }
+
+    function renderTiles(){
+        const eq = equityNow(), unr = unrealizedNow(), tot = eq - START_CASH;
+        const t = (v, l, c) => `<div class="tile"><b class="${c || ""}">${v}</b><span>${l}</span></div>`;
+        $("tiles").innerHTML = 
+        t(money(eq), "Total equity") +
+        t(`${money(tot)} <small>${pct((tot / START_CASH) * 100)} </small>`, "Total P&L", cls(tot)) +
+        t(money(cash), "Cash") +
+        t(money(availCash()), "Available cash") +
+        t(money(realized), "Realized P&L", cls(realized)) +
+        t(money(unr), "Unrealized P&L", cls(unr));
+    }
+
+    function renderTable() {
+        const orders = userOrders(), keys = Object.keys(pos);
+        $("tabPos").textContent = `Positions (${keys.length})`;
+        $("tabOrd").textContent = `Open orders (${orders.length})`;
+        $("tabFil").textContent = "Fills";
+        ["pos","ord","fil"].forEach((t) => $("tab" + t[0].toUpperCase() + t.slice(1)).classList.toggle("on", tab === t));
+        let html = "";
+        if (tab === "pos") {
+            html = keys.length
+            ? `<table><tr><th>Symbol</th><th>Shares</th><th>Avg cost</th><th>Value</th><th>P&amp;L</th><th>%</th></tr>` +
+                keys.map((s) => {
+                    const p = pos[s], m = market[s], u = (m.last - p.avg) * p.qty;
+                    return `<tr data-sym="${s}"><td><b>${s}</b></td><td>${fmtlnt(p.qty)}</td><td>${p.avg.toFixed(2)}</td>` +
+                    `<td>${money(p.qty * m.last)}</td>` +
+                    `<td class="${cls(u)}">${money(u)}</td><td class="${cls(u)}">${pct((m.last / p.avg - 1) * 100)}</td></tr>`;
+                }).join("") + "</table>"
+                : '<div class="empty">No positions yet. Place a buy order to get started.</div>';
+        } else if (tab === "ord") {
+            html = orders.length
+            ? `<table><tr><th>Symbol</th><th>Side</th><th>Price</th><th>Remaining</th><th>Original</th><th></th></tr>` +
+                orders.map((o) =>
+                `<tr>
+                    <td><b>${o.sym}</b></td>
+                    <td class="${o.side === "buy" ? "up" : "down"}">${o.side}</td>
+                    <td>${money(o.price)}</td>
+                    <td>${fmtlnt(o.remaining)}</td>
+                    <td>${fmtlnt(o.qty)}</td>
+                    <td><button data-cancel="${o.id}">Cancel</button></td>
+                </tr>`
+                ).join("") + "</table>"
+                : '<div class="empty">No open orders.</div>';
+        } else if (tab === "fil") {
+            html = fills.length
+            ? `<table>
+                <tr>
+                    <th>Symbol</th>
+                    <th>Side</th>
+                    <th>Price</th>
+                    <th>Shares</th>
+                    <th>P&amp;L</th>
+                    <th>Time</th>
+                </tr>` +
+                fills.map((f) =>
+                `<tr>
+                    <td><b>${f.sym}</b></td>
+                    <td class="${f.side === "buy" ? "up" : "down"}">${f.side}</td>
+                    <td>${money(f.px)}</td>
+                    <td>${fmtlnt(f.qty)}</td>
+                    <td class="${f.pnl === null ? "" : cls(f.pnl)}">${f.pnl === null ? "-" : money(f.pnl)}</td>
+                    <td>${clock(f.ts)}</td>
+                </tr>`
+                ).join("") + "</table>"
+            : '<div class="empty">No fills yet.</div>';
+        }
+        if (html !== lastTbl) {$("tbl").innerHTML = html; lastTbl = html;}
+    }
+
+    function renderTicket(){
+        const type = $("type").value, q = Math.floor(Number($("qty").value)) || 0;
+        $("tkSym").textContent = cur;
+        $("buyTab").classList.toggle("on", formSide === "buy");
+        $("sellTab").classList.toggle("on", formSide === "sell");
+        $("submit").textContent = `${formSide === "buy" ? "Buy" : "Sell"} ${cur}`;
+        $("submit").className = "go " + formSide;
+        $("price").disabled = type !== "limit";
+        let est = "";
+        if (q > 0) {
+            if (type === "market") {
+                const e = estimate(cur, formSide, q);
+                est = e.filled
+                ? `Est. ${formSide === "buy" ? "cost" : "proceeds"} = ${money(e.cost)} (avg ${money(e.cost / e.filled)})` +
+                (e.filled < q ? `. Only ${e.filled} shares available` : "")
+                :"No liquidity on that side right now";
+            }else{
+                const p = Number($("price").value);
+                if (p > 0) est = `${formSide === "buy" ? "Max cost":"Proceeds if filled"}: ${money(p * q)}`;
+            }
+        }
+        $("est").textContent = est;
+        $("avail").textContent = formSide === "buy"
+        ? `Available cash: ${money(availCash())}`
+        : `Shares available to sell: ${fmtlnt(Math.max(0, availShares(cur)))}`;
+    }
+
+    function renderAll() {
+        renderTabs(); renderChart(); renderBook(); renderTape();
+        renderTiles(); renderTable(); renderTicket();
+        drawSeries($("eq"), equityHist, {
+            color: "#38bdf8", extend: true,
+            fmt: (v) => "$" + Math.round(v).toLocaleString("en-US"),
+            lines: [{y: START_CASH, color: "#64748b", label: "start"}],
+        });
+    }
+
+    function save () {
+        try{
+            localStorage.setItem(SAVE_KEY, JSON.stringify({
+                cash, realized, pos, fills, equityHist,
+                prices: Object.fromEntries(SYMBOLS.map((s) => [s, market[s].last])),
+            }));
+        }catch(e){
+
+        }
+    }
+
+    function simTick() {
+        marketTick();
+        equityHist.push(equityNow());
+        if (equityHist.length > 600) equityHist.shift();
+        renderAll();
+    }
+
+    function startTimer() {
+        clearInterval(timer);
+        if (!paused) timer = setInterval(simTick, 500 / speed);
+    }
+
+    SYMBOLS.forEach((s) => {
+        const b = document.createElement("button");
+        b.className = "symtab";
+        b.dataset.s = s;
+        b.addEventListener("click", () => selectSym(s));
+        $("tabs").appendChild(b);
+    });
+
+    $("buyTab").addEventListener("click", () => {formSide = "buy"; renderTicket(); });
+    $("sellTab").addEventListener("click", () => {formSide = "sell"; renderTicket(); });
+    $("type").addEventListener("change",() => {if($("type").value === "limit") resetPrice(); renderTicket(); });
+    $("qty").addEventListener("input", renderTicket);
+    $("price").addEventListener("input", renderTicket);
+    $("submit").addEventListener("click", placeOrder);
+    $("resetBtn").addEventListener("click", resetAccount);
+    $("pauseBtn").addEventListener("click", () => {
+        paused = !paused;
+        $("pauseBtn").textContent = paused ? "▶️ Resume" : "⏸️ Pause";
+        startTimer();
+    });
+    $("speed").addEventListener("change", () => {speed = Number($("speed").value); startTimer(); });
+
+    $("book").addEventListener("pointerdown", (e) => {
+        const r = e.target.closest(".lvl");
+        if (!r) return;
+        $("type").value = "limit";
+        $("price").value = r.dataset.px;
+        formSide = r.dataset.side === "ask" ? "buy" : "sell";
+        renderTicket();
+    });
+
+    ["pos", "ord", "fil"].forEach((t) => 
+    $("tab" + t[0].toUpperCase() + t.slice(1)).addEventListener("click", () => {tab = t; renderTable (); })
+);
+
+$("tbl").addEventListener("click", (e) => {
+    const c = e.target.closest("[data-cancel]");
+    if (c) return cancelOrder(Number(c.dataset.cancel));
+    const r = e.target.closest("tr[data-sym]");
+    if (r) selectSym(r.dataset.sym);
+});
+ 
+window.addEventListener("pagehide", save);
+setInterval(save, 3000);
+
+for (let i=0; i<300; i++) marketTick();
+SYMBOLS.forEach((s) => {market[s].open = market[s].hist[0]; });
+if (!equityHist.length) equityHist.push(equityNow());
+resetPrice();
+renderAll();
+startTimer();
+        </script>
+    </body>
+</html>
