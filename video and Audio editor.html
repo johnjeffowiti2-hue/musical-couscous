@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <title>Clip Studio</title>
+        <style>
+            *{
+                box-sizing: border-box;
+            }
+            body{
+                margin:0;
+                padding: 10px;
+                background: #0f172a;
+                color: #e2e8f0;
+                font-family: "Segoe UI", system-ui, sans-serif;
+            }
+            h1{
+                font-size: 1.2rem;
+                margin: 0 0 6px;
+            }
+            #status{
+                font-size: 0.85rem;
+                opacity: 0.8;
+                margin: 0 0 10px;
+                min-height: 1.2rem;
+            }
+            .app{
+                display: flex;
+                flex-wrap: wrap;
+                gap: 12px;
+                max-width: 1100px;
+                margin: 0 auto;
+            }
+            .stage{
+                flex: 1 1 480px;
+                min-width: 0;
+            }
+            .filebtn{
+                display: inline-block;
+                background: #38bdf8;
+                color: #0f172a;
+                font-weight: 700;
+                padding: 10px 16px;
+                border-radius: 8px;
+                cursor: pointer;
+            }
+            canvas#view{
+                width: 100%;
+                height: auto;
+                display: block;
+                margin: 8px 0;
+                background: #000;
+                border: 2px solid #475569;
+                border-radius: 6px;
+            }
+            .bar{
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+                align-items: center;
+                margin: 6px 0;
+            }
+            .side{
+                flex: 0 0 280px;
+                width: 100%;
+            }
+            input[type="number"]{
+                width: 90px;
+                cursor: text;
+            }
+            button.primary{
+                background: #38bdf8;
+                color: #0f172a;
+                font-weight: 700;
+            }
+            button:disabled{
+                opacity: 0.4;
+                cursor: default;
+            }
+            .filebtn{
+                display: inline-block;
+                background: #38bdf8;
+                color: #0f172a;
+                font-weight: 700;
+                padding: 10px 16px;
+                border-radius: 8px;
+                cursor: pointer;
+            }
+            .panel{
+                background: #1e293b;
+                border-radius: 10px;
+                padding: 10px;
+                margin-bottom: 10px;
+            }
+            .panel h2{
+                font-size: 0.85rem;
+                margin: 0 0 8px;
+                opacity: 0.8;
+            }
+            .ctl{
+                margin-bottom: 6px;
+            }
+            .ctl label{
+                display: flex;
+                justify-content: space-between;
+                font-size: 0.82rem;
+            }
+            .ctl input[type="range"]{
+                width:120px;
+            }
+
+
+        </style>
+    </head>
+    <body>
+        <h1>🎬 Clip Studio</h1>
+        <p id="status">Open a video or audio file. Nothing is uploaded; everything runs in your browser.</p>
+
+        <div class="app">
+            <div class="stage">
+                <label class="filebtn">📂 Open file
+                    <input type="file" id="file" accept="video/*,audio/*" hidden/>
+                </label>
+        <canvas id="view" width="640" height="360"></canvas>
+        <div class="bar">
+            <button id="playBtn">▶️ Play</button>
+            <input type="range" id="scrub" min="0" max="1" step="0.01" value="0"/>
+            <span id="time">0:00.0 / 0:00.0</span>
+        </div>  
+            </div>
+
+            <div class="side">
+                <div class="panel">
+                    <h2>TRIM (seconds)</h2>
+                    <div class="bar">
+                        Start<input type="number" id="start" min="0" step="0.1" value="0"/>
+                        <button id="setStart">Use now</button>
+                    </div>
+    
+                    <div class="bar">
+                        End&nbsp;<input type="number" id="end" min="0" step="0.1" value="0"/>
+                        <button id="setEnd">Use now</button>
+                    </div>
+                </div>
+
+                <div class="panel vonly" id="cropPanel">
+                    <h2>CROP (% removed from each side)</h2>
+                </div>
+
+                <div class="panel vonly" id="filterPanel">
+                    <h2>FILTERS</h2>
+                    <button id="resetFilters">Reset filters</button>
+                    <p class="note" id="filterNote"></p>
+                </div>
+
+                <div class="panel">
+                    <h2>SOUND</h2>
+                    <div class="ctl">
+                        <label>Volume<b id="vol-v">100%</b></label>
+                        <input type="range" id="vol" min="0" max="200" value="100"/>
+                    </div>
+                </div>
+            
+                <div class="panel">
+                    <h2>Export</h2>
+                    <div class="bar vonly">
+                        Max width
+                        <select id="maxw">
+                            <option value="0">Original</option>
+                            <option value="1280">1280</option>
+                            <option value="854">854</option>
+                            <option value="640">640</option>
+                        </select>
+                    </div>
+                    <div class="bar">
+                        <button class="primary vonly" id="expVideo">⬇️ Video</button>
+                        <button class="primary" id="expAudio">⬇️ Audio (WAV)</button>
+                    </div>
+                    <p class="note vonly">Video export plays the clip in real time (a 30 s clip takes 30s). Keep this tap open and visible while it records</p>
+                </div>
+            </div>
+        </div>
+        
+        <script>
+function setStatus(t){
+    $("status").textContent = t;
+}
+    const $ = (id) => document.getElementById(id);
+    const canvas = $("view");
+    const ctx = canvas.getContext("2d");
+    const startEl = $("start"), endEl = $("end"), scrub = $("scrub"), vol = $("vol");
+
+    const video = document.createElement("video");
+    video.playsInline = true;
+    video.preload = "auto";
+
+    let fileObj = null, fileUrl = null;
+    let kind = null, ready = false, exporting = false, scrubbing = false;
+    let decoded = null, peaks = null;
+    let actx, gainNode, spkNode, destNode;
+    const HAS_FILTER = "filter" in ctx;
+
+    function addSlider(parent, id, label, min, max, val, unit){
+        const d = document.createElement("div");
+        d.className = "ctl"
+        d.innerHTML = 
+        `<label>${label} <b id="${id}-v">${val}${unit}</b></label>` +
+        `<input type="range" id="${id}" min="${min}" max="${max}" value="${val}">`;
+        parent.appendChild(d);
+        const el = d.querySelector("input");
+        el.addEventListener("input", () => {
+            $(id + "-v").textContent = el.value + unit;
+            applyCanvasSize();
+        });
+    }
+    
+    ["left", "right", "top", "bottom"].forEach((side) => 
+    addSlider($("cropPanel"), "crop-" + side,
+side[0].toUpperCase() + side.slice(1),0,45,0, "%")
+);
+
+const FILTER_DEFS = [
+    ["brightness", "Brightness",0,200,100, "%"],
+    ["contrast","Contrast",0,200,100,"%"],
+    ["saturate","Saturation",0,300,100, "%"],
+    ["blur","Blur",0,10,0, "px"],
+    ["grayscale","Grayscale",0,100,0,"%"],
+    ["sepia","Sepia", 0,100,0, "%"],
+    ["hue-rotate", "Hue", 0, 360, 0, "deg"],
+];
+
+FILTER_DEFS.forEach(([k,label, min, max, def, unit]) =>
+addSlider($("filterPanel"), "f-" + k, label,min,max,def,unit)
+);
+$("filterPanel").appendChild($("resetFilters"));
+$("filterPanel").appendChild($("filterNote"));
+if (!HAS_FILTER){
+$("filterNote").textContent = 
+"Your browser doesn't support live filters (try Chrome, Edge or Firefox).";
+}
+
+$("resetFilters").onclick = () =>{ 
+FILTER_DEFS.map(([k,,,,def, unit]) => {
+    $("f-" + k).value = def;
+    $("f-" + k + "-v").textContent = def + unit;
+});
+drawVideo();
+};
+
+const filterString = () =>
+    FILTER_DEFS.map(([k,label,min,max,def,unit]) =>
+        `${k}(${$("f-" + k).value}${unit})`
+    ).join(" ");
+
+vol.addEventListener("input", () => {
+    $("vol-v").textContent = vol.value + "%";
+    if (gainNode)
+     {gainNode.gain.value = vol.value / 100;
+    }
+});
+
+
+function ensureAudio(){
+    if(actx) return;
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = actx.createMediaElementSource(video);
+    gainNode = actx.createGain();
+    spkNode = actx.createGain();
+    destNode = actx.createMediaStreamDestination();
+    gainNode.gain.value = vol.value / 100;
+    src.connect(gainNode);
+    gainNode.connect(spkNode);
+    spkNode.connect(actx.destination);
+    gainNode.connect(destNode);
+}
+
+$("file").onchange = (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    ready = false;
+    video.pause();
+    if (fileUrl) URL.revokeObjectURL(fileUrl);
+    fileObj = f;
+    fileUrl = URL.createObjectURL(f)
+    decoded = null;
+    peaks = null;
+    setStatus("Loading " + f.name + "...");
+    video.src = fileUrl;
+};
+
+video.onerror = () => 
+setStatus("This browser can't open that file. Try an MP4 (H.264) or WebM file.");
+
+video.onloadedmetadata = async () => {
+    const d = video.duration;
+    if (!isFinite(d) || d <= 0) {
+        setStatus("Couldn't read this file's length. Try a differemt file.");
+        return;
+    }
+
+    kind = video.videoWidth > 0 ? "video" : "audio";
+    document.body.dataset.kind = kind;
+    startEl.value = 0;
+    endEl.value = Math.floor(d*100)/100;
+    scrub.max = d;
+    video.currentTime = 0;
+
+    if (kind === "video"){
+        applyCanvasSize ();
+    }else{
+        canvas.width = 800;
+        canvas.height = 200;
+        try{
+            await decodeFile();
+            computerPeaks(decoded);
+        }catch(err){
+            setStatus("Couldn't draw the waveform, but you can stil play and export.");
+        }
+    }
+    ready = true;
+    setStatus(`Loaded ${fileObj.name} (${kind}, ${fmt(d)}). Set your trim, crop and filters, then export.`);
+};
+
+async function decodeFile(){
+    const buf = await fileObj.arrayBuffer();
+    const tmp = new (window.AudioContext || window.webkitAudioContext)();
+    decoded = await tmp.decodeAudioData(buf);
+    tmp.close();
+}
+
+function cropRect(){
+    const vw = video.videoWidth, vh = video.videoHeight;
+    const l = +$("crop-left").value, r= +$("crop-right").value;
+    const t = +$("crop-top").value, b = +$("crop-bottom").value;
+        return{
+            sx: (vw * l) / 100, sy: (vh * t) /100,
+            sw: vw * (1 - (l + r)/ 100), sh: vh * (1 - (t + b)/ 100),
+        };
+}
+
+ function applyCanvasSize(){
+if (kind !== "video" || !video.videoWidth) return;
+const c = cropRect();
+const maxW = +$("maxw").value || Infinity;
+const scale = Math.min(1, maxW/ c.sw);
+const w = Math.max(2, Math.round((c.sw * scale)/2)*2);
+const h = Math.max(2, Math.round((c.sh * scale)/2)*2);
+if (canvas.width !== w || canvas.height !== h){
+    canvas.width = w;
+    canvas.height = h;
+}
+ }
+ $("maxw").onchange = applyCanvasSize;
+
+ function drawVideo(){
+    const c = cropRect();
+    ctx.filter = HAS_FILTER ? filterString() : "none";
+    ctx.drawImage(video, c.sx, c.sy, c.sw, c.sh,0,0, canvas.width, canvas.height);
+ }
+
+ function computerPeaks(buf){
+    const n = 1000;
+    const ch = buf.getChannelData(0);
+    const step = Math.floor(ch.length / n) || 1;
+peaks = new Float32Array(n);
+for (let i = 0; i < n; i++){
+    let m = 0;
+    const s = i * step;
+    const e = Math.min(ch.length, s + step);
+    const jump = Math.max(1, Math.floor(step / 50));
+    for (let j = s; j < e; j+= jump){
+        const v = Math.abs(ch[j]);
+        if (v > m) m = v;
+    }
+    peaks[i] = m;
+}
+ }
+
+ function drawWave(){
+    const w = canvas.width, h = canvas.height;
+    ctx.filter ="none";
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(0,0,w,h);
+    if (!peaks) {
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "20px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("🎵 Audio", w/2, h/2);
+        return;
+    }
+    const d = video.duration; 
+    const s = +startEl.value;
+    const e = +endEl.value;
+    for (let i = 0; i < peaks.length; i++){
+        const x = (i / peaks.length) * w;
+        const t = (i / peaks.length) * d;
+        ctx.fillStyle = t >= s && t <= e ? "#38bdf8":"#334155";
+        const bh = Math.max(2, peaks[i] * h * 0.9);
+        ctx.fillRect(x, (h-bh) / 2, Math.ceil(w / peaks.lenght), bh);
+    }
+    ctx.fillStyle = "#fff";
+    ctx.fillRect((video.currentTime / d) * w, 0,2,h);
+ }
+
+ canvas.addEventListener("click", (e) => {
+    if (!ready || kind !== "audio") return;
+    const r = canvas.getBoundingClientRect();
+    video.currentTime = ((e.clientX - r.left) / r.width) * video.duration;
+ });
+
+     const fmt = (t) => {
+    if (!isFinite(t)) return "0:00.0";
+    const m = Math.floor(t / 60);
+    const s = (t % 60).toFixed(1).padStart(4, "0");
+    return `${m}:${s}`;
+ };
+
+ function frame(){
+    requestAnimationFrame(frame);
+    if (!ready) return;
+    if (kind === "video") drawVideo(); else drawWave();
+
+    if (!exporting && !video.paused && video.currentTime >= +endEl.value){
+        video.pause();
+        video.currentTime = +startEl.value;
+    }
+    if (scrubbing) scrub.value = video.currentTime;
+    $("time").textContent = fmt(video.currentTime) + "/" + fmt(video.duration);
+    $("playBtn").textContent = video.paused ? "▶️ Play" : "⏸️ Pause";
+ }
+ requestAnimationFrame(frame);
+
+ $("playBtn").onclick = async () => {
+    if (!ready) return;
+    ensureAudio();
+    await actx.resume();
+    if (video.paused){
+        const s = +startEl.value, e = +endEl.value;
+        if (video.currentTime < s || video.currentTime >= e - 0.05)video.currentTime = s;
+        video.play();
+    }else{
+        video.pause();
+    }
+ };
+
+ scrub.addEventListener("pointerdown", () => (scrubbing = true));
+ ["pointerup","pointercancel","change"].forEach((ev) =>
+scrub.addEventListener(ev, () => (scrubbing = false))
+);
+
+scrub.addEventListener("input", () => (video.currentTime = scrub.value));
+
+
+function clampTrim(){
+    const d = video.duration || 0;
+    let s = +startEl.value, e = +endEl.value;
+    s = Math.max(0, Math.min(s, d - 0.1));
+    e = Math.min(d, Math.max(e,s + 0.1));
+    startEl.value = s.toFixed(2);
+    endEl.value = e.toFixed(2);
+}
+startEl.onchange = () => {clampTrim(); video.currentTime = +startEl.value;};
+endEl.onchange = clampTrim;
+$("setStart").onclick = () => {startEl.value = video.currentTime.toFixed(2); clampTrim();};
+$("setEnd").onclick = () => {endEl.value = video.currentTime.toFixed(2); clampTrim();};
+
+function download(blob, name) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const baseName = () => (fileObj ? fileObj.name.replace(/\.[^.]+$/,""):"clip");
+
+function seekTo(t){
+    return new Promise((res) => {
+        if (Math.abs(video.currentTime - t) < 0.01) return res();
+        video.addEventListener("seeked", res, {once: true});
+        video.currentTime = t;
+    });
+}
+
+function pickMime(){
+    return[
+        "video/webm;codecs=vp9,opus",
+        "video/webm;codecs=vp8,opus",
+        "video/webm",
+        "video/mp4",
+    ].find((m) => MediaRecorder.isTypeSupported(m));
+}
+
+$("expVideo").onclick = async () => {
+    if (!ready || exporting) return;
+    if (typeof MediaRecorder ==="undefined" || !pickMime()){
+        setStatus("This browser can't record video. Try Chrome, Edgeor Firefox.");
+        return;
+    }
+    clampTrim();
+    const s = +startEl.value, e = +endEl.value;
+    const mime = pickMime();
+    const ext = mime.includes("mp4") ? "mp4" : "webm";
+
+    try{
+        ensureAudio();
+        await actx.resume();
+        video.pause();
+        applyCanvasSize();
+        await seekTo(s);
+
+        const stream = new MediaStream([
+            ...canvas.captureStream(30).getVideoTracks(),
+            ...destNode.stream.getAudioTracks(),
+        ]);
+        const rec = new MediaRecorder(stream, {mimeType: mime, videoBitsPerSecond: 5_000_000});
+        const chunks = [];
+        rec.ondataavailable = (ev) => ev.data.size && chunks.push(ev.data);
+        const stopped = new Promise((r) => (rec.onstop = r));
+        
+    exporting = true;
+    document.body.classList.add("busy");
+    spkNode.gain.value = 0;
+    rec.start(250);
+    await video.play();
+
+    await new Promise((res) => {
+const check = ()  => {
+    if (video.currentTime >= e || video.ended) return res();
+    const pct = Math.min(100,((video.currentTime - s)/ (e-s))* 100);
+    setStatus(`Recording... ${pct.toFixed(0)}% (keep this tab open)`);
+    requestAnimationFrame(check);
+};
+check();
+    });
+
+    video.pause();
+    rec.stop();
+    await stopped;
+    download(new Blob(chunks,{type: mime}), `${baseName()}-edit.${ext}`);
+    setStatus("Done! Your edited video was downloaded.");
+    }catch (err){
+        console.error(err);
+        setStatus("Export failed: " + err.message);
+    }finally{
+        exporting = false;
+        document.body.classList.remove("busy");
+        if (spkNode) spkNode.gain.value = 1;
+        video.pause();
+        video.currentTime = +startEl.value;
+    }
+};
+
+
+function encodeWav(buf, start, end, gain){
+    const sr = buf.sampleRate;
+    const s0 = Math.floor(start * sr);
+    const s1 = Math.min(buf.lenght, Math.floor(end * sr));
+    const n = Math.max(0, s1 - s0);
+    const ch = Math.min(2, buf.numberOfChannels);
+    const chans = [];
+    for (let c = 0; c < ch; c++) chans.push(buf.getChannelData(c));
+
+    const ab = new ArrayBuffer(44 + n * ch * 2);
+    const dv = new DataView(ab);
+    const str = (o, t) => [...t].forEach((c, i) => dv.setUint8(o + i, c.charCodeAt(0)));
+    str(0, "RIFF"); div.setUint32(4, 36 + n * ch * 2, true);
+    str(8, "WAVE"); str(12, "fmt");
+    div.setUint32(16,16, true); div.setUint16(20,1, true);
+    div.setUint16(22, ch, true); div.setUint32(24, sr, true);
+    div.setUint32(28, sr * ch * 2, true); div.setUint16(32, ch * 2, true);
+    div.setUint16(34, 16, true);
+    str(36, "data"); div.setUint32(40, n * ch * 2,true);
+
+    let o = 44;
+    for (let i = 0; i < n; i++){
+        for (let c = 0; c < ch; c++){
+            let v = chans[c][s0 + i] * gain;
+            v = Math.max(-1, Math.min(1, v));
+            div.setInt16(o, v < 0 ? v * 0x8000 : v * 0x7fff, true);
+            o += 2;
+        }
+    }
+    return new Blob([ab],{
+        type: "audio/wav"
+    });
+}
+
+$("expAudio").onclick = async () => {
+    if (!ready || exporting) return;
+    clampTrim();
+    try{
+        if (!decoded){
+            setStatus("Decoding audio...");
+            await decodeFile();
+        }
+        const blob = encodeWav(decoded, +startEl.value, +endEl.value, vol.value / 100);
+        download(blob, `${baseName()}-trim.wav`);
+        setStatus("Done! Your WAV file was downloaded.");
+    }catch(err){
+        console.error(err);
+        setStatus("Couldn't decode the audio from this file.");
+    }
+};
+        </script>
+    </body>
+</html>
