@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduManage | Student Management System</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+body {
+  background: #f1f5f9;
+  color: #1e293b;
+}
+header {
+  background: #172554;
+  color: white;
+  padding: 20px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+header h1 {
+  color: #facc15;
+}
+header button {
+  padding: 10px 15px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.layout {
+  display: flex;
+  min-height: calc(100vh - 75px);
+}
+.sidebar {
+  background: #1e293b;
+  width: 220px;
+  padding: 25px 15px;
+  color: white;
+  flex-shrink: 0;
+}
+.sidebar h3 {
+  margin-bottom: 25px;
+  color: #facc15;
+}
+.sidebar button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 13px;
+  margin-bottom: 10px;
+  border: none;
+  background: transparent;
+  color: white;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 15px;
+}
+.sidebar button:hover,
+.sidebar button.active {
+  background: #334155;
+}
+main {
+  flex: 1;
+  padding: 30px;
+  min-width: 0;
+}
+.page-title {
+  margin-bottom: 25px;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 30px;
+}
+.stat-card {
+  background: white;
+  padding: 22px;
+  border-radius: 10px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+}
+.stat-card p {
+  color: #64748b;
+  margin-bottom: 10px;
+}
+.stat-card h2 {
+  font-size: 28px;
+  color: #2563eb;
+}
+.panel {
+  background: white;
+  padding: 25px;
+  border-radius: 10px;
+  margin-bottom: 25px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+}
+.panel h2 {
+  margin-bottom: 20px;
+}
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+input, select {
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  font-size: 14px;
+}
+.toolbar input {
+  flex: 1;
+  min-width: 180px;
+}
+.primary {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.success {
+  background: #16a34a;
+  color: white;
+  border: none;
+  padding: 9px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-right: 6px;
+}
+.danger {
+  background: #dc2626;
+  color: white;
+  border: none;
+  padding: 9px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.table-wrapper {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+}
+th, td {
+  padding: 14px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+}
+th {
+  background: #f8fafc;
+}
+.grade {
+  font-weight: bold;
+  color: #2563eb;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.form-group input,
+.form-group select {
+  width: 100%;
+}
+.form-buttons {
+  margin-top: 20px;
+  display: flex;
+  gap: 10px;
+}
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #64748b;
+}
+.hidden {
+  display: none;
+}
+@media (max-width: 768px) {
+  .stats, .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .layout {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+  }
+.sidebar button{
+display: inline-block;
+width: auto;
+}
+main{
+padding: 15px;
+}
+.form-grid{
+grid-template-colums: 1fr;
+}
+.stats{
+grid-template-columns: 1fr 1fr;
+}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎓 Education Manage</h1>
+  <div>
+    <span>School Administration Portal</span>
+    <button type="button" onclick="exportCSV()">Export CSV</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h3>MAIN MENU</h3>
+    <button class="active" onclick="showPage('dashboard', this)">📊 Dashboard</button>
+    <button onclick="showPage('students', this)">🧑‍🎓 Students</button>
+    <button onclick="showPage('add', this)">➕ Add Student</button>
+    <button onclick="showPage('performance', this)">📈 Performance</button>
+  </aside>
+
+  <main>
+    <section id="dashboard">
+      <h2 class="page-title">Dashboard Overview</h2>
+
+      <div class="stats">
+        <div class="stat-card">
+          <p>Total Students</p>
+          <h2 id="totalStudents">0</h2>
+        </div>
+        <div class="stat-card">
+          <p>Average Marks</p>
+          <h2 id="averageMarks">0%</h2>
+        </div>
+        <div class="stat-card">
+          <p>Top Performer</p>
+          <h2 id="topPerformer">None</h2>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Recent Student Records</h2>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Registration No.</th>
+                <th>Course</th>
+                <th>Marks</th>
+                <th>Grade</th>
+              </tr>
+            </thead>
+            <tbody id="recentStudents"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="students" class="hidden">
+      <h2 class="page-title">Student Records</h2>
+      <div class="panel">
+        <div class="toolbar">
+          <input type="text" id="search" placeholder="Search student..." oninput="displayStudents()">
+          <select id="courseFilter" onchange="displayStudents()">
+            <option value="All">All Courses</option>
+            <option value="Computer Science">Computer Science</option>
+            <option value="Information Technology">Information Technology</option>
+            <option value="Business">Business</option>
+            <option value="Engineering">Engineering</option>
+          </select>
+          <button type="button" class="primary" onclick="showPage('add')">+ Add Student</button>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Reg Number</th>
+                <th>Course</th>
+                <th>Marks</th>
+                <th>Grade</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="studentTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="add" class="hidden">
+      <h2 class="page-title" id="formTitle">Register New Student</h2>
+      <div class="panel">
+        <form id="studentForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="name">Full Name</label>
+              <input type="text" id="name" placeholder="Type here" required>
+            </div>
+            <div class="form-group">
+              <label for="reg">Registration Number</label>
+              <input type="text" id="reg" placeholder="Type here" required>
+            </div>
+            <div class="form-group">
+              <label for="course">Course</label>
+              <select id="course" required>
+                <option value="">Select Course</option>
+                <option>Computer Science</option>
+                <option>Information Technology</option>
+                <option>Business</option>
+                <option>Engineering</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="year">Year of Study</label>
+              <select id="year" required>
+                <option value="">Select Year</option>
+                <option>Year 1</option>
+                <option>Year 2</option>
+                <option>Year 3</option>
+                <option>Year 4</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="marks">Marks (0-100)</label>
+              <input type="number" id="marks" min="0" max="100" required>
+            </div>
+            <div class="form-group">
+              <label for="email">Email Address</label>
+              <input type="email" id="email" required>
+            </div>
+          </div>
+
+          <div class="form-buttons">
+            <button type="submit" class="primary" id="saveButton">Save Student</button>
+            <button type="button" class="danger" onclick="resetForm()">Clear</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="performance" class="hidden">
+      <h2 class="page-title">Student Performance</h2>
+      <div class="panel">
+        <h2>Grade Distribution</h2>
+        <div id="gradeChart"></div>
+      </div>
+      <div class="panel">
+        <h2>Course Statistics</h2>
+        <div id="courseStats"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  EduManage Student Management System | 2026
+</footer>
+
+<script>
+const defaultStudents = [
+  { id: 1, name: "James Mwangi", reg: "CSC001", course: "Computer Science", year: "Year 2", marks: 85, email: "james@mkale.com" },
+  { id: 2, name: "Mary Wanjiku", reg: "IT002", course: "Information Technology", year: "Year 1", marks: 72, email: "mary@mkale.com" },
+  { id: 3, name: "Brian Otieno", reg: "CSC003", course: "Computer Science", year: "Year 3", marks: 91, email: "brian@mkale.com" },
+  { id: 4, name: "Grace Akinyi", reg: "BUS004", course: "Business", year: "Year 2", marks: 64, email: "grace@mkale.com" },
+  { id: 5, name: "Peter Kamau", reg: "ENG005", course: "Engineering", year: "Year 4", marks: 48, email: "peter@mkale.com" },
+  { id: 6, name: "Faith Njeri", reg: "IT006", course: "Information Technology", year: "Year 3", marks: 78, email: "faith@mkale.com" }
+];
+
+let students = loadStudents();
+let editingId = null;
+
+function loadStudents() {
+  try {
+    const saved = localStorage.getItem("edumanage_students");
+    return saved ? JSON.parse(saved) : [...defaultStudents];
+  } catch (error) {
+    return [...defaultStudents];
+  }
+}
+
+function saveData() {
+  localStorage.setItem("edumanage_students", JSON.stringify(students));
+}
+
+function escapeHTML(str) {
+  return String(str).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[char]));
+}
+
+function getGrade(marks) {
+  const score = Number(marks);
+  if (score >= 80) return "A";
+  if (score >= 70) return "B";
+  if (score >= 60) return "C";
+  if (score >= 50) return "D";
+  return "F";
+}
+
+function showPage(page, button) {
+  document.querySelectorAll("main section").forEach(section => {
+    section.classList.add("hidden");
+  });
+
+  document.getElementById(page).classList.remove("hidden");
+
+  if (button) {
+    document.querySelectorAll(".sidebar button").forEach(btn => {
+      btn.classList.remove("active");
+    });
+    button.classList.add("active");
+  }
+
+  if (page === "dashboard") updateDashboard();
+  if (page === "students") displayStudents();
+  if (page === "performance") updatePerformance();
+}
+
+function updateDashboard() {
+  const total = students.length;
+  const average = total
+    ? students.reduce((sum, s) => sum + Number(s.marks), 0) / total
+    : 0;
+  const top = [...students].sort((a, b) => Number(b.marks) - Number(a.marks))[0];
+
+  document.getElementById("totalStudents").textContent = total;
+  document.getElementById("averageMarks").textContent = average.toFixed(1) + "%";
+  document.getElementById("topPerformer").textContent = top ? top.name : "None";
+
+  const recent = [...students].slice(-5).reverse();
+  document.getElementById("recentStudents").innerHTML = recent.map(s => `
+    <tr>
+      <td>${escapeHTML(s.name)}</td>
+      <td>${escapeHTML(s.reg)}</td>
+      <td>${escapeHTML(s.course)}</td>
+      <td>${Number(s.marks)}%</td>
+      <td class="grade">${getGrade(s.marks)}</td>
+    </tr>
+  `).join("");
+}
+
+function displayStudents() {
+  const search = document.getElementById("search").value.toLowerCase().trim();
+  const course = document.getElementById("courseFilter").value;
+
+  const filtered = students.filter(s => {
+    const matchesSearch =
+      s.name.toLowerCase().includes(search) ||
+      s.reg.toLowerCase().includes(search);
+    const matchesCourse = course === "All" || s.course === course;
+    return matchesSearch && matchesCourse;
+  });
+
+  const tbody = document.getElementById("studentTable");
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6">No students found.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(s => `
+    <tr>
+      <td>${escapeHTML(s.name)}</td>
+      <td>${escapeHTML(s.reg)}</td>
+      <td>${escapeHTML(s.course)}</td>
+      <td>${Number(s.marks)}%</td>
+      <td class="grade">${getGrade(s.marks)}</td>
+      <td>
+        <button type="button" class="success" onclick="editStudent(${s.id})">Edit</button>
+        <button type="button" class="danger" onclick="deleteStudent(${s.id})">Delete</button>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function editStudent(id) {
+  const student = students.find(s => s.id === id);
+  if (!student) return;
+
+  editingId = id;
+  document.getElementById("formTitle").textContent = "Edit Student";
+  document.getElementById("saveButton").textContent = "Update Student";
+
+  document.getElementById("name").value = student.name;
+  document.getElementById("reg").value = student.reg;
+  document.getElementById("course").value = student.course;
+  document.getElementById("year").value = student.year;
+  document.getElementById("marks").value = student.marks;
+  document.getElementById("email").value = student.email;
+
+  showPage("add");
+}
+
+function deleteStudent(id) {
+  students = students.filter(s => s.id !== id);
+  saveData();
+  displayStudents();
+  updateDashboard();
+}
+
+function resetForm() {
+  editingId = null;
+  document.getElementById("formTitle").textContent = "Register New Student";
+  document.getElementById("saveButton").textContent = "Save Student";
+  document.getElementById("studentForm").reset();
+}
+
+document.getElementById("studentForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  const studentData = {
+    name: document.getElementById("name").value.trim(),
+    reg: document.getElementById("reg").value.trim(),
+    course: document.getElementById("course").value,
+    year: document.getElementById("year").value,
+    marks: Number(document.getElementById("marks").value),
+    email: document.getElementById("email").value.trim()
+  };
+
+  if (editingId !== null) {
+    students = students.map(s => s.id === editingId ? { ...studentData, id: editingId } : s);
+  } else {
+    const nextId = students.length ? Math.max(...students.map(s => s.id)) + 1 : 1;
+    students.push({ ...studentData, id: nextId });
+  }
+
+  saveData();
+  resetForm();
+  showPage("students");
+});
+
+function updatePerformance() {
+  const grades = { A: 0, B: 0, C: 0, D: 0, F: 0 };
+  students.forEach(s => {
+    grades[getGrade(s.marks)]++;
+  });
+
+  document.getElementById("gradeChart").innerHTML = Object.entries(grades).map(([grade, count]) => `
+    <div class="stat-row">
+      <strong>Grade ${grade}</strong>
+      <span>${count} student${count === 1 ? "" : "s"}</span>
+    </div>
+  `).join("");
+
+  const courses = ["Computer Science", "Information Technology", "Business", "Engineering"];
+  document.getElementById("courseStats").innerHTML = courses.map(course => {
+    const list = students.filter(s => s.course === course);
+    const avg = list.length
+      ? (list.reduce((sum, s) => sum + Number(s.marks), 0) / list.length).toFixed(1) + "%"
+      : "N/A";
+    return `
+      <div class="stat-row">
+        <strong>${escapeHTML(course)} (${list.length})</strong>
+        <span>Average: ${avg}</span>
+      </div>
+    `;
+  }).join("");
+}
+
+function exportCSV() {
+  const headers = ["ID", "Name", "Registration No.", "Course", "Year", "Marks", "Grade", "Email"];
+  const rows = students.map(s => [
+    s.id,
+    `"${String(s.name).replace(/"/g, '""')}"`,
+    `"${String(s.reg).replace(/"/g, '""')}"`,
+    `"${String(s.course).replace(/"/g, '""')}"`,
+    `"${String(s.year).replace(/"/g, '""')}"`,
+    s.marks,
+    getGrade(s.marks),
+    `"${String(s.email).replace(/"/g, '""')}"`
+  ].join(","));
+
+  const csvContent = [headers.join(","), ...rows].join("\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "edumanage_students.csv";
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+updateDashboard();
+displayStudents();
+</script>
+</body>
+</html>
