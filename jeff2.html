@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title> My To-Do List</title>
+<style>
+body{font-family: Arial; 
+background: #172554;
+display: flex;
+justify-content: center;
+padding: 40px;
+}
+.box{
+background: white;
+padding: 20px;
+border-radius: 10px;
+width: 350px;
+}
+input{
+padding: 10px;
+width: 70%;
+}
+button{
+padding: 10px;
+cursor: pointer;
+}
+li{
+display:flex;
+justify-content: space-between;
+margin-top: 10px;
+}
+
+li span{
+cursor: pointer;
+}
+
+.done{
+text-decoration: line-through;
+color: gray;
+}
+
+</style>
+</head>
+
+<body>
+<div class= "box">
+<h2>My To-Do List</h2>
+<input id="task" placeholder="Enter a task">
+<button onclick="addTask()">Add</button>
+
+<p id="counter" style="margin: 10px 0 0; font-size: 14px; color: #555;"></p>
+<div style="margin-top: 10px; display: flex; gap: 6px;">
+<button onclick="setFilter('all')">All</button>
+<button onclick="setFilter('active')">Active</button>
+<button onclick="setFilter('done')">Completed</button>
+</div>
+<ul id="list"></ul>
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks"))|| [];
+let currentFilter = "all";
+
+function setFilter(filter){
+current:Filter = filter;
+show();
+}
+function show(){
+const list = document.getElementById("list");
+list.innerHTML = "";
+const remaining = tasks.filter(t => !t.done).length;
+document.getElementById("counter").textContent = `${remaining} task(s) left`;
+visibleTasks.forEach((t, i) => {
+const li = document.createElement("li");
+const span = document.createElement("span");
+span.textContent = t.text;
+if(t.done) span.className ="done";
+span.onclick = () => {t.done = !t.done; save();};
+const del = document.createElement("button");
+del.textContent = "X";
+del.onclick = () => {
+const realIIndex = tasks.index.indexOf(t);
+tasks.splice(realIndex, 1);
+save();
+});
+}
+
+function save(){
+localStorage.setItem("tasks", JSON.stringify(tasks));
+show();
+}
+function addTask(){
+const input = document.getElementById("task");
+if(input.value.trim() ==="") return;
+const cleanText = input.value.trim();
+const isDuplicate = tasks.some(
+t => t.text.trim().toLowerCase() === cleanText.toLowerCase()
+);
+if (isDuplicate){
+alert("Task already exists!");
+return;
+}
+tasks.push({text: cleanText, done: false});
+input.value = "";
+save();
+}
+show();
+
+document.getElementById("task").addEventListener("keydown", function(e){
+if (e.key === "Enter"){
+addTask();
+}
+});
+
+</script>
+</body>
+</html>
