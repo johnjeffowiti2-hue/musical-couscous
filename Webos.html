@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<!-- saved from url=(0051)file:///C:/Users/Administrator/Downloads/Webos.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+        
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>WebOS</title>
+        <style>
+            *{
+                box-sizing: border-box;
+            }
+            html, body{
+                height: 100%;
+                margin: 0;
+                overflow: hidden;
+            }
+            body{
+                font: 14px "Segoe UI", system-ui, sans-serif;
+                color: #e2e8f0;
+                background: #0b1220;
+                user-select: none;
+            }
+            body.dragging, body.dragging * {
+                user-select: none !important;
+                cursor: grabbing !important;
+            }
+            button, input, textarea {
+                font: inherit;
+                color: inherit;
+            }
+            button {
+                background: #334155;
+                border: none;
+                border-radius: 6px;
+                padding: 5px 10px;
+                cursor: pointer;
+            }
+            button:hover {filter: brightness(1.2);}
+            input, textarea {background: #0b1220; border: 1px solid #475569; border-radius: 6px; padding: 5px 8px;}
+            #desktop {position:absolute;inset: 0 0 44px 0;overflow: hidden; background: 
+                radial-gradient(1000px 600px at 15% 10%, #2563eb66, transparent),
+                radial-gradient(900px 600px at 85% 90%,#a855f766, transparent),
+                linear-gradient(135deg, #0f172a, #1e1b4b);
+            }
+            .icons{ position: absolute; top: 10px; left: 10px;bottom:10px; display: grid;grid-auto-flow:column; grid-template-rows:repeat(auto-fill, 92px);gap: 6px;align-content:start;}
+            .icon{ width:86px;height:86px;text-align:center;padding:8px 4px;border-radius: 10px; cursor: pointer;}
+            .icon:hover, .icon.sel {background: #ffffff22;}
+            .icon .g{font-size: 2.1rem; display: block; line-height: 1.2;}
+            .icon .l{font-size: .78rem; text-shadow:0 1px 3px #000;
+            }
+            #taskbar{position: fixed; left:0; right: 0; bottom: 0; height: 44px; background: #0f172af2; border-top: 1px solid #334155; 
+                display: flex; align-items: center;gap: 6px; padding: 0 8px; z-index: 100000;} 
+            #startBtn{background: #2563eb; font-weight: 700;}
+            #tasks{flex: 1; display: flex; gap: 6px; overflow-x: auto;}
+            .tb{white-space: nowrap; max-width: 170px; overflow: hidden; text-overflow: ellipsis;}
+            .tb.active{background: #334155;border-bottom-color: #38bdf8;}
+            .tb.min {opacity:0.6;
+            }
+            #clock{font-variant-numeric: tabular-nums;padding: 0 6px; color: #94a3b8;}
+            #startMenu{position: fixed; left: 8px; bottom: 50px; width: 220px; background: #162032; border: 1px solid #475568; border-radius: 12px;
+                       padding: 8px; z-index: 100001;display: none;box-shadow: 0 12px 40px #000a;}
+            #startMenu.open{display: block;}
+            .menu-heading{
+                padding: 8px 10px;
+                font-weight: 700;
+                color: #94a3b8;
+            }
+            #startMenu button{display: block; width: 100%; text-align: left; background: none;padding: 9px 10px;border-radius: 8px;}
+            #startMenu button:hover {background: #334155;}
+            #startMenu hr{ border: 0; border-top: 1px solid #334155;margin: 6px 0;
+            }
+            .win{position: absolute; background: #1e293b; border: 1px solid #475569; border-radius: 10px;box-shadow:0 16px 50px #0008;
+                display: flex; flex-direction: column; overflow: hidden; min-width: 260px; min-height: 160px;}
+            .win.focused{border-color: #38bdf8; box-shadow: 0 16px 50px #000b;}
+            .win.max{inset: 0 !important;width: auto !important; height:auto !important; border-radius: 0;}
+            .win.max .rz{display:none;}
+            .title{display: flex;align-items: center; gap: 8px;padding: 5px 6px 5px 10px; background: #334155; cursor: grab; touch-action: none; flex: none;}
+            .win.focused .title{background: #3b4c68;}
+            .title .tt{flex: 1;overflow: hidden; text-overflow: ellipsis;white-space: nowrap;font-weight: 600; font-size: 
+                      .85rem; pointer-events: none;}
+            .title .ti{pointer-events: none;}
+            .title button{background: none; padding: 2px 9px; font-size: .95rem;}
+            .title button.x:hover{
+                background: #dc2626;
+            }
+            .wbody {
+                flex: 1;
+                min-height: 0;
+                display: flex;
+                flex-direction:  column;
+                outline: none;
+                user-select: text;
+            }
+            .rz{
+                position: absolute;
+                z-index: 5;
+                touch-action: none;
+            }
+            .rz-n {
+                top: -2px;
+                left: 10px;
+                right: 10px;
+                height: 8px;
+                cursor: ns-resize;
+            }
+            .rz-s{
+                bottom: -2px;
+                left: 10px;
+                right: 10px;
+                height: 8px;
+                cursor: ns-resize;
+            }
+             .rz-e{
+                right: -2px;
+                top: 10px;
+                bottom: 10px;
+                width: 8px;
+                cursor: ew-resize;
+            }
+            .rz-w{
+                left: -2px;
+                top: 10px;
+                bottom: 10px;
+                width: 8px;
+                cursor: ew-resize;
+            }
+            .rz-ne{
+                top: -2px;
+                right: -2px;
+                width: 16px;
+                height: 16px;
+                cursor: nesw-resize;
+            }
+            .rz-nw{
+                top: -2px;
+                left: -2px;
+                width: 16px;
+                height: 16px;
+                cursor: nwse-resize;
+            }
+            .rz-se{
+                bottom: -2px;
+                right: -2px;
+                width: 18px;
+                height: 18px;
+                cursor: nwse-resize;
+            }
+            .rz-sw{
+                bottom: -2px;
+                left: -2px;
+                width: 16px;
+                height: 16px;
+                cursor: nesw-resize;
+            }
+            .bar{
+                display: flex;
+                gap: 4px;
+                padding: 6px;
+                background: #162032;
+                flex: none;
+                flex-wrap: wrap;
+            }
+            .bar .path{
+                flex: 1;
+                min-width: 120px;
+            }
+            .list{
+                flex: 1;
+                overflow: auto;
+                padding: 4px;
+            }
+            .row{
+                display: flex;
+                gap: 10px;
+                padding: 6px 8px;
+                border-radius: 6px;
+                cursor: pointer;
+                align-items: center;
+            }
+            .row:hover{
+                background: #ffffff10;
+            }
+            .row.sel{
+                background: #2563eb66;
+            }
+            .row .nm{
+                flex: 1;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .row .sz {
+                color: #94a3b8;
+                font-size: .78rem;
+            }
+            .status{
+                padding: 4px 10px;
+                font-size: .75rem;
+                color: #94a3b8;
+                background: #162032;
+                flex: none;
+            }
+            .empty{
+                color: #94a3b8; 
+                padding: 20px;
+                text-align: center;
+            }
+           .term {
+            background: #020617;
+            font: 13px Consolas, "Courier New", monospace;
+            padding: 8px;
+             overflow: auto;
+            cursor: text;
+           }
+           .tout{
+            white-space: pre-wrap;
+            word-break: break-word;
+           }
+           .tout .err {
+            color: #f87171;
+           }
+           .tout .cmd{
+            color: #94a3b8;
+           }
+           .tline{
+            display: flex;
+            gap: 6px;
+           }
+           .tp{
+            color: #4ade80;
+            white-space: nowrap;
+           }
+           .tin{
+            flex: 1;
+            min-width: 0;
+            background: none;
+            border: none;
+            outline: none;
+            padding: 0;
+            font: inherit;
+           }
+           .calc{
+            padding: 10px;
+            gap: 8px;
+           }
+           .cdisp{
+            background: #020617;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: right;
+            min-height: 76px;
+           }
+           .cexpr{
+            color: #94a3b8;
+            font-size: .85rem;
+            min-height: 20px;
+            word-break: break-all;
+           }
+           .cout{
+            font-size: 1.9rem;
+            font-weight: 600;
+            word-break: break-all;
+           }
+           .ckeys{
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap:6px;
+           }
+           .ckeys button {
+            font-size: 1.1rem;
+            font-weight: 600;
+            background: #334155;
+           }
+           .ckeys .op{
+            background: #b45309;
+           }
+           .ckeys .fn{background: #475569;}
+           .ckeys .eq{
+            background: #2563eb;
+            grid-column: span 4;
+           }
+
+           .ed{
+            width: 100%;
+            flex: 1;
+            resize: none;
+            border: none;
+            border-radius: 0;
+            background: #0b1220;
+            font: 13px Consolas, "Courier New", monospace;
+            line-height: 1.5;
+            padding: 10px;
+            outline: none;
+            tab-size: 2;
+            user-select: text;
+           }
+           .edname{
+            flex: 1;
+            align-self: center;
+            color: #94a3b8;
+            font-size: .8rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            padding-left: 6px;
+           }
+           #toast{
+            position: fixed;
+            left: 50%;
+            bottom: 58px;
+            transform: translateX(-50%);
+            background: #38bdf8;
+            color: #0b1220;
+            padding: 8px 16px;
+            border-radius: 18px;
+            font-weight: 600;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .2s;
+            z-index: 200000;
+            max-width: 90vw;
+            text-align: center;
+           }
+           #toast.show {
+            opacity: 1;
+           }
+
+        </style>
+    </head>
+    <body>
+        <div id="desktop">
+            <div class="icons" id="icons"><div class="icon" data-k="files"><span class="g">📁</span><span class="l">Files</span></div><div class="icon" data-k="terminal"><span class="g">⌨️</span><span class="l">Terminal</span></div><div class="icon" data-k="calculator"><span class="g">📱</span><span class="l">Calculator</span></div><div class="icon sel" data-k="editor"><span class="g">📝</span><span class="l">Text Editor</span></div></div>
+       </div>
+        
+        <div id="startMenu" class="">
+            <div class="menu-heading">WebOS Applications</div>
+            <hr>
+            <button data-k="files">📂 Files</button>
+            <button data-k="terminal">⌨️ Terminal</button>
+            <button data-k="calculator">📱 Calculator </button>
+            <button data-k="editor">📝 Text Editor</button>
+            <hr>
+            <button data-k="_reset">🔁 Reset WebOS</button>
+        </div>
+
+        <div id="taskbar">
+            <button id="startBtn">💠 Start</button>
+            <div id="tasks"></div>
+            <div id="clock">06:33 PM</div>
+        </div>
+        <div id="toast"></div>
+
+        <script>
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s == null ? "": s).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", 
+    "<": "&lt;", 
+    ">": "&gt;", 
+    '"': "&quot;", 
+    "'": "&#39;"
+}[c]));
+const desk = $("#desktop"), tasksEl = $("#tasks");
+let toastT;
+function toast(msg){
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastT);
+    toastT = setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+const FSKEY = "webos.fs.v1", HOME = "/home/user";
+const D = (c = {}) => ({ t: "d", c});
+const FL = (s = "") => ({t: "f", s});
+const own = (o, k) => Object.prototype.hasOwnProperty.call(o,k);
+
+function defaultFs() {
+    return D({
+        home: D({user: D({
+            Document: D({
+                "welcome.txt": FL("Welcome to WebOS!\n\n- Double-click icons to open apps\n- Drag windows by their title bar\n- Drag window edges to resize\n- Try the Terminal: type 'help'\n\nEverything you save stays in this browser."),
+                "todo.md": FL("# To do\n- [] learn the terminal\n- [X] Open the text editor\n"),
+            }),
+            pictures: D(),
+            "hello.js": FL("console.log('Hello from WebOS');\n"),
+        })}),
+        tmp: D(),
+    });
+}
+function loadFs(){
+    try{
+        const d = JSON.parse(localStorage.getItem(FSKEY));
+        if (d && d.t === "d" && d.c && typeof d.c === "object") return d;
+    }catch (e){}
+    return defaultFs();
+}
+let ROOT = loadFs();
+const fsListener = new Set();
+const onFs = (fn) => {fsListener.add(fn); return () => fsListener.delete(fn); };
+function changed() {
+    try {
+        localStorage.setItem(FSKEY, JSON.stringify(ROOT)); 
+    }catch(e) {toast("Storage full:changes are not saved");}
+    fsListener.forEach((f) => f());
+}
+
+const parts = (p) => p.split("/").filter(Boolean);
+function resolve(cwd, p) {
+    if (p === "~" || p.startsWith("~/")) {
+        p= HOME + p.slice(1);
+    }
+    const out = p.startsWith("/") ? [] : parts(cwd);
+
+    for (const s of parts(p)) {
+        if(s === ".") continue; 
+        if (s === "..")out.pop(); 
+        else out.push(s);
+    }
+
+    return "/" + out.join("/");
+}
+function node(abs) {
+    let n = ROOT;
+    for (const s of parts(abs)) { if (n.t !== "d" || !own(n.c, s)) return null; n = n.c[s];}
+    return n;
+}
+const dirname = (abs) => "/" + parts(abs).slice(0,-1).join("/");
+const basename = (abs) => parts(abs).slice(-1)[0] || "/";
+const join = (a, b) => (a === "/" ? "" : a) + "/" + b;
+const validName = (n) => !!n && n.length <= 60 &&  !/[\/\\]/.test(n) && n !== "." && n !==".." && n !=="__proto__";
+const sizeOf = (n) => (n.t === "f" ? n.s.length : 0);
+const fmtSize = (b) => (b < 1024 ? b + "B" : (b/ 1024).toFixed(1) + "KB");
+
+function parentOf(abs) {
+    const name = basename(abs);
+    const par = node(dirname(abs));
+
+    if (abs === "/" || !validName(name)) {
+        throw new Error("invalid file or folder name");
+    }
+
+    if (!par || par.t !== "d") {
+        throw new Error("parent directory does not exist");
+    }
+
+    return [par, name];
+}
+function fsMkdir (abs, recursive){
+    if (recursive){
+        let cur = "/";
+        for (const s of parts(abs)){
+            const next = join(cur, s), n = node(next);
+            if (!n) fsMkdir(next); else if (n.t !== "d") throw new Error(s + ": not a directory");
+            cur = next;
+        }
+        return;
+    }
+    const [par, name] = parentOf(abs);
+    if (own(par.c, name)) throw new Error(name + ":already exists");
+    par.c[name] = D();
+    changed();
+}
+function fsWrite(abs, text, append){
+    const [par, name] = parentOf(abs);
+    if (own(par.c, name)) {
+        if (par.c[name].t !== "f") throw new Error(name + ": is a directory");
+        par.c[name].s = append ? par.c[name].s + text : text;
+    }else {
+        par.c[name] = FL(text);
+    }
+        changed();
+}
+    function fsRm(abs, recursive) {
+        const n = node(abs);
+        if (abs === "/") throw new Error("cannot remove the root folder");
+        if (!n) throw new Error(basename(abs) + ": no such file or directory");
+        if (n.t === "d" && Object.keys(n.c).length && !recursive) throw new Error(basename(abs) + ": folder is not empty (use rm -r)");
+        const [par, name] = parentOf(abs);
+        delete par.c[name]
+        changed();
+    }
+    function targetFor(src, dst) {
+        const d = node(dst);
+        return d && d.t === "d" ? join(dst, basename(src)) : dst;
+    }
+    function fsMove(src, dst) {
+        const n = node(src);
+        if (!n) throw new Error(basename(src) + ": no such file or directory");
+        if (src === "/") throw new Error("cannot move the root folder");
+        dst = targetFor(src, dst);
+        if (dst === src) return;
+        if (dst.startsWith(src +"/")) throw new Error("cannot move a folder into itself");
+        const [par, name] = parentOf(dst);
+        if (own(par.c, name)) throw new Error(name + ": already exists");
+        const [op, on] = parentOf(src);
+        par.c[name] = n;
+        delete op.c[on];
+        changed();
+    }
+    function fsCopy(src, dst, recursive){
+        const n = node(src);
+        if (!n) throw new Error(basename(src) + ": no such file or directory");
+        if (n.t === "d" && !recursive) throw new Error(basename(src) + ":is a folder (use cp -r)");
+        dst = targetFor(src, dst);
+        if (dst === src || dst.startsWith(src + "/"))throw new Error("cannot copy a folder into itself");
+        const [par, name] = parentOf(dst);
+        if (own(par.c, name)) throw new Error(name + ": already exists");
+        par.c[name] = JSON.parse(JSON.stringify(n));
+        changed();
+    }
+    const fsList = (abs) => {const n = node(abs); return n && n.t === "d" ? Object.keys(n.c).sort((a, b) => (n.c[b].t === "d") - (n.c[a].t === "d") || a.localeCompare(b)) : []; };
+
+    const APPS = {
+        files: {
+        name: "Files", 
+        icon: "📁", 
+        size: [580, 390], 
+        init: appFiles 
+    },
+
+    terminal: {   
+         name: "Terminal", 
+         icon: "⌨️", 
+         size: [600, 380], 
+         init: appTerm
+        },
+
+        calculator: {
+         name: "Calculator", 
+         icon: "📱", 
+         size: [290, 410], init: 
+         appCalc
+        },
+
+        editor: {
+        name: "Text Editor", 
+        icon: "📝", 
+        size: [540, 390], 
+        init: appEdit
+    }
+    };
+    let zTop = 10, wid = 0;
+    const wins = [];
+    let focused = null;
+
+    function openWindow (key, opts = {}) {
+        const app = APPS[key], id = ++wid;
+        const el = document.createElement("div");
+        el.className = "win";
+        el.innerHTML = `<div class="title"><span class="ti">${app.icon}</span><span class="tt"></span>` +
+            `<button data-w="min" title="Minimize">-</button><button data-w="max" title="Maximize">📦</button><button data-w="close" class="x" title="Close">X</button></div>` +
+            `<div class="wbody"></div>` + ["n","s","e","w","ne","nw","se","sw"].map((d) => `<div class="rz rz-${d}" data-d="${d}"></div>`).join("");
+                const dw = desk.clientWidth, dh = desk.clientHeight, n = wins.length % 8;
+                const w = Math.min(app.size[0], dw - 16), h = Math.min(app.size[1], dh - 16);
+                Object.assign(el.style, {
+                    left: Math.max(0, Math.min(110 + n * 28, dw - w)) + "px", top: Math.max(0, Math.min(20 + n * 28, dh - h)) + "px",
+                    width: w + "px",
+                     height: h + "px",
+                });
+                desk.appendChild(el);
+                const win = {id, key, el, body: $(".wbody", el), title: app.name, min: false, max: false, cleanup: [], canClose: null, activate: null};
+                wins.push(win);
+
+                el.addEventListener("pointerdown", (e) => {
+                    focusWin(win);
+                    const t = e.target;
+                    if (t.classList.contains("rz")) startResize(e, win, t.dataset.d);
+                    else if (t.closest(".title") && !t.closest("button")) startDrag(e, win);
+                });
+                el.addEventListener("click", (e) => {
+                    const b = e.target.closest("[data-w]");
+                    if (!b) return;
+                    if (b.dataset.w === "close") closeWin(win);
+                    else if (b.dataset.w === "min") minWin(win);
+                    else toggleMax(win);
+                });
+                $(".title", el).addEventListener("dblclick", (e) => { if (!e.target.closest("button")) toggleMax(win); });
+
+                if (dw < 700) toggleMax(win, true);
+                setTitle(win, app.name);
+                app.init(win, opts);
+                focusWin(win, true);
+                return win;
+    }
+
+    function setTitle(win, t){
+        win.title = t;
+        $(".tt", win.el).textContent = t;
+        renderTasks ();
+    }
+    function focusWin(win, activate) {
+        if (win.min) {win.min = false; win.el.style.display = "";}
+        win.el.style.zIndex = ++zTop;
+        wins.forEach((w) => w.el.classList.toggle("focused", w === win));
+        focused = win;
+        if (activate && win.activate) win.activate();
+        renderTasks();
+    }
+    function minWin(win) {
+        win.min = true;
+        win.el.style.display = "none";
+        if (focused === win) focused = null;
+        wins.forEach((w) => w.el.classList.remove("focused"));
+        renderTasks();
+    }
+    function toggleMax(win, force){
+        win.max = force === undefined ? !win.max : force;
+        win.el.classList.toggle("max", win.max);
+        $("[data-w=max]", win.el).textContent = win.max ? ("🗗"):"🗖";
+    }
+    function closeWin(win){
+        if (win.canClose && !win.canClose()) return;
+        win.cleanup.forEach((f) => f());
+        win.el.remove();
+        wins.splice(wins.indexOf(win), 1);
+        if (focused === win) focused = null;
+        renderTasks();
+    }
+    function renderTasks(){
+        tasksEl.innerHTML = wins.map((w) => 
+        `<button class="tb ${w === focused && !w.min ? "active" : ""}${w.min ? "min" : ""}" data-id="${w.id}">${APPS[w.key].icon} ${esc(w.title)}</button>`).join("");
+    }
+    tasksEl.addEventListener("click", (e) => {
+        const b = e.target.closest(".tb");
+        if (!b) return;
+        
+        const win = wins.find(w => w.id === Number(b.dataset.id));
+        if (!win) return;
+
+        if (win.min) focusWin(win, true);
+        else if (focused === win) minWin(win);
+        else focusWin(win, true);
+    });
+
+    function drag(e, onMove) {
+        e.preventDefault();
+        const sx = e.clientX, sy = e.clientY;
+        const mv = (ev) => onMove(ev.clientX - sx, ev.clientY - sy);
+        const up = () => {
+            document.removeEventListener("pointermove", mv);
+            document.removeEventListener("pointerup", up);
+            document.removeEventListener("pointercancel", up);
+            document.body.classList.remove("dragging");
+        };
+        document.body.classList.add("dragging");
+        document.addEventListener("pointermove", mv);
+        document.addEventListener("pointerup",up);
+        document.addEventListener("pointercancel", up);
+    }
+    function startDrag(e, win) {
+        if (win.max) return;
+        const el = win.el, ox = el.offsetLeft, oy = el.offsetTop, dw = desk.clientWidth, dh = desk.clientHeight;
+        drag(e, (dx, dy) => {
+            el.style.left = Math.max(-el.offsetWidth + 90, Math.min(dw - 90, ox + dx)) + "px";
+            el.style.top = Math.max(0, Math.min(dh - 34, oy + dy)) + "px";
+        });
+    }
+   
+     function startResize(e, win, d){
+        if (win.max) return;
+        const el = win.el, o= { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight}, MINW = 260, MINH = 160;
+        drag(e, (dx, dy) => {
+            let {x,y,w,h} = o;
+            if (d.includes("e")) w = Math.max(MINW, o.w + dx);
+            if (d.includes("s")) h = Math.max(MINH, o.h + dy);
+            if (d.includes("w")) {w = Math.max(MINW, o.w - dx); x = o.x + (o.w - w); }
+            if (d.includes("n")) {h = Math.max(MINH, o.h + dy); y = o.y + (o.h - h); }
+            Object.assign(el.style, {left: x + "px", top: y + "px", width: w + "px", height: h + "px"});
+        });
+     }
+
+     function iconFor(name) {
+        const e = (name.split(".").pop() || "").toLowerCase();
+        return {js: "📜", json:"📃", md: "📓", html: "🌐", css: "🎨", txt: "📄"} [e] || "📄";
+     }
+     function openPath(abs){
+        const n = node(abs);
+        if (!n) return toast("Not found: " + abs);
+        if (n.t === "d") openWindow("files", {path: abs}); else openWindow("editor", {path: abs});
+     }
+
+     function appFiles (win, opts){
+        let path = resolve (HOME, opts.path || HOME), sel = null;
+        const b = win.body;
+        b.tabIndex = 0;
+        b.innerHTML = '<div class="bar"><button data-a="up" title="Up one level">⬆️</button><button data-a="home" title="Home">🏠</button>' +
+            '<input class="path" spellcheck="false" /><button data-a="nd"> + Folder</button><button data-a="nf"> + File</button>' +
+            '<button data-a="ren">Rename</button><button data-a="del">Delete</button></div><div class="list"></div><div class="status"></div>';
+            const list = $(".list", b);
+const pathIn = $(".path", b);
+const status = $(".status", b);
+
+            function render() {
+                while (!node(path) || node(path).t !== "d") path = dirname(path);
+                const names = fsList(path);
+                if (sel && !names.includes(sel)) sel = null;
+                pathIn.value = path;
+                setTitle(win, basename(path) === "/" ? "Files: /" : "Files:" + basename(path));
+                list.innerHTML = names.map((n) => {
+                    const nd = node(join(path, n)), isD = nd.t ==="d";
+                    return `<div class="row ${sel === n ? "sel" : ""}" data-n="${esc(n)}"><span>${isD ? "📂": iconFor(n)}</span>` +
+                        `<span class="nm">${esc(n)}</span><span class="sz">${isD ? Object.keys(nd.c).length +"items": fmtSize(sizeOf(nd))}</span></div>`;
+                }).join("")||'<div class="empty">This folder is empty</div>';
+                status.textContent = names.length + " item" + (names.length === 1 ? "": "s") + (sel ? " .selected: " + sel : "");
+            }
+            function select(name){
+                sel = name;
+                list.querySelectorAll(".row").forEach((r) => r.classList.toggle("sel", r.dataset.n === name));
+                status.textContent = fsList(path).length + "items.selected: " + name;
+            }
+            function openSel(name){
+                const abs = join(path, name), n= node(abs);
+                if (!n) return;
+                if (n.t === "d"){path = abs; sel = null; render(); } else openWindow("editor",{path: abs});
+            }
+            const attempt = (fn) => {try {fn();} catch (e) {toast(e.message);}};
+            function newItem(kind) {
+                const name = (prompt(kind === "d" ? "New folder name:" : " New file name:") || "").trim();
+                if (!name) return;
+                attempt(() => {kind === "d" ? fsMkdir(join(path, name)) : (node(join(path, name)) ? (() => {
+          throw new Error(name + ":already exists");})() : fsWrite(join(path, name), "")); sel = name; render(); });
+            }
+            function rename() {
+                if (!sel) return toast("Select an item first");
+                const name = (prompt("Rename to:", sel) || "").trim();
+                if (!name || name === sel) return;
+                attempt(() => {fsMove(join(path, sel), join(path, name)); sel = name; });
+            }
+            function remove() {
+                if (!sel) return toast("Select an item first");
+                if (!confirm(`Delete "${sel}"?`)) return;
+                attempt(() => {fsRm(join(path, sel), true); sel = null; });
+            }
+
+            b.addEventListener("click", (e) => {
+                const btn = e.target.closest("[data-a]");
+                if (btn) {
+                    ({up: () => {path = dirname(path); sel = null; render(); }, home: () => {path = HOME; sel = null; render(); },
+                    nd: () => newItem("d"), nf: () => newItem("f"), ren: rename, del: remove
+                }[btn.dataset.a])();
+                return;
+                }
+                const row = e.target.closest(".row");
+                if (row) select(row.dataset.n);
+            });
+            b.addEventListener("dblclick", (e) => {const row = e.target.closest(".row"); if (row) openSel(row.dataset.n); });
+            pathIn.addEventListener("keydown", (e) => {
+                if (e.key !== "Enter") return;
+                const abs = resolve(HOME, pathIn.value.trim() || "/"), n = node(abs);
+                if (n && n.t === "d") {path = abs; sel = null; render(); } else if (n) openWindow("editor", {path: abs }); else toast("No such folder");
+            });
+            b.addEventListener("keydown", (e) => {
+                if (e.target === pathIn) return;
+                if (e.key === "Delete") remove();
+                else if (e.key === "F2") rename();
+                else if (e.key === "Enter" && sel) openSel(sel);
+            });
+            win.cleanup.push(onFs(render));
+            render();
+     }
+
+     const CLEAR = Symbol("clear");
+     function tokenize(line) {
+        const out = [];
+        let cur = "", q = null, has = false;
+        const push = () => { if (has || cur) {out.push({s: cur, q: has }); cur = ""; has = false; }};
+        for (let i = 0; i < line.length; i++) {
+            const c = line[i];
+            if (q) {if (c === q) q = null; else cur += c; continue;}
+            if (c === '"' || c === "'") {
+                q = c;
+                 has = true;
+                  continue
+                }
+            if (/\s/.test(c)) {push(); continue;}
+            if (c === ">") {
+                push();
+                if (line[i + 1] ===">") {out.push({s: ">>", op: true }); i++; } else out.push({s: ">", op: true });
+                continue;
+            }
+            cur += c;
+        }
+        if (q) throw new Error("unterminated quote");
+        push();
+        return out;
+     }
+
+     function appTerm(win) {
+        let cwd = HOME;
+        const hist = []; let hi = 0;
+        const b = win.body;
+        b.classList.add("term");
+        b.innerHTML = '<div class="tout"></div><div class="tline"><span class="tp"></span><input class="tin" spellcheck="false" autocomplete="off" autocapitalize="off"/></div>';
+       const out = $(".tout", b);
+const pr = $(".tp", b);
+const inp = $(".tin", b); 
+        const promptStr = () => "user@webos:" + (cwd === HOME ? "~": cwd.startsWith(HOME + "/") ? "~" + cwd.slice(HOME.length): cwd) + "$";
+        const print = (text, cls) => {
+            const d = document.createElement("div");
+            if (cls) d.className = cls;
+            d.textContent = String(text);
+            out.appendChild(d);
+            b.scrollTop = b.scrollHeight;
+        };
+        const refresh = () => {pr.textContent = promptStr(); setTitle(win, "Terminal:" + (cwd === HOME ? "~" : basename(cwd))); };
+        const abs = (p) => resolve(cwd, p);
+        const need = (args, n, usage) => {if (args.length < n) throw new Error("usage: " + usage); };
+        const readFile = (p) => {const n = node(abs(p)); if (!n) throw new Error(p + ": no such file"); if (n.t !== "f") throw new Error(p + ": is a folder"); return n.s; };
+        const flags = (args) => {const f = new Set(); const rest = []; args.forEach((a) => (/^-[a-zA-Z]+$/.test(a) ? [...a.slice(1)].forEach((c) => f.add(c)) : rest.push(a))); return [f, rest]; };
+    
+        function tree(p, prefix){
+            const names = fsList(p);
+            return names.map((n, i) => {
+                const last = i === names.length - 1, child = join(p,n), isD = node(child).t === "d";
+                return prefix + (last ? "\u2514\u2500":"\u251c\u2500") + n + (isD ? "/": "") + (isD ? "\n" + tree(child, prefix + (last ?" ":"| ")) : "");
+            }).join("\n").replace(/\n$/, "");
+        }
+        const CMDS = {
+            help: () => "Commands:\n ls [-l] [path] list files   cd [path]    change folder\n  pwd    current folder  cat <file>  show a file\n" +
+                " mkdir [-p] <d>  make folder   touch <file>  make empty file\n rm [-r] <path>  delete    rmdir <dir> delete empty  folder\n" +
+                    " cp [-r] <source><destination> copy   mv<a><b>   move or rename\n  echo  <text>   print (use > or >> to write to a file)\n" +
+                        " grep [-i] <text><file>   wc<file>   count lines/words/chars\n tree [path] folder tree   clear  clear the screen\n" +
+                            " edit <file>   open text editor open <app|path> open an app or file\n date, whoami, uname, history, apps\n Tab completes names; ⬆️/⬇️ browse history",
+                                ls: (a) => {
+                                    const [f, rest] = flags(a);
+                                    return (rest.length ? rest : ["."]).map((p) => {
+                                        const ap = abs(p), n = node(ap);
+                                        if (!n) throw new Error(p + ": no such file or folder");
+                                        const names = n.t === "d" ? fsList(ap) : [basename(ap)];
+                                        const base = n.t === "d" ? ap : dirname(ap);
+                                        const lines = names.map((nm) => {const c = node(join(base, nm)); return f.has("l") ? `${c.t === "d" ? "d" : "-"} ${String(sizeOf(c)).padStart(6)} ${nm}${c.t === "d"?"/": ""}`: nm + (c.t === "d" ? "/" : ""); });
+                                        return (rest.length > 1 ? p + ":\n" : "") + (f.has("l") ? lines.join("\n"): lines.join("\n"));
+                                    }).join("\n");
+                                },
+        cd: (a) => {const p = abs(a[0] || "~"), n = node(p); if (!n) throw new Error((a[0] || "~") + ": no such folder"); if (n.t !== "d") throw new Error(a[0] + ":not a folder"); cwd = p; refresh(); return "";},
+        pwd: () => cwd,
+        cat: (a) => {need(a, 1, "cat <file>"); return a.map(readFile).join("\n").replace(/\n$/, ""); },
+        echo: (a) => a.join(" "),
+        mkdir: (a) => {const [f, r] = flags(a); need(r, 1, "mkdir [-p] <folder>"); r.forEach((p) => fsMkdir(abs(p), f.has("p"))); return "";},
+        touch: (a) => {need(a, 1, "touch <file>"); a.forEach((p) => {if (!node(abs(p)))fsWrite(abs(p), ""); }); return "";},
+        rm: (a) => {const [f, r] = flags(a); need(r, 1, "rm [-r]<path>"); r.forEach((p) => {const n=node(abs(p)); if (n && n.t === "d" && !f.has("r")) throw new Error(p + ": is a folder (use rm -r)");fsRm(abs(p), f.has("r")); }); return "";},
+        rmdir: (a) => {need(a, 1, "rmdir <folder>"); a.forEach((p) => {const n = node(abs(p)); if (!n || n.t !== "d") throw new Error(p + ":not a folder"); fsRm(abs(p), false); }); return "";},
+        cp: (a) => {const [f, r] = flags(a); need(r, 2, "cp [-r]<from><to>");fsCopy(abs(r[0]), abs(r[1]), f.has("r")); return "";},
+        mv: (a) => {need(a,2, "mv <from><to>"); fsMove(abs(a[0]), abs(a[1])); return "";},
+        tree: (a) => {const p = abs(a[0] || ".");if (!node(p) || node(p).t !== "d")throw new Error("not a folder"); return(a[0] || ".") + "\n" + tree(p, "");},
+        wc: (a) => {need(a, 1, "wc <file>"); return a.map((p) => {const s = readFile(p); return `${s ? s.split("\n").length - (s.endsWith("\n") ? 1 : 0) : 0} ${(s.match(/\S+/g) || []).length} ${s.length} ${p}`;}).join("\n");},
+        grep: (a) => {
+            const [f, r] = flags(a); need(r, 2, "grep [-i] <text><file>");
+            const pat = f.has("i") ? r[0].toLowerCase() : r[0], files = r.slice(1), res = [];
+            files.forEach((p) => readFile(p).split("\n").forEach((ln, i) => {if ((f.has("i") ? ln.toLowerCase() : ln).includes(pat)) res.push((files.length> 1 ? p + ":":"") + ln); }));
+            return res.join("\n");  
+        },
+        date: () => new Date().toString(),
+        whoami: () => "user",
+        uname: () => "WebOS 1.0 (browser)",
+        history: () => hist.map((h, i) => `${String(i + 1).padStart(3)} ${h}`).join("\n"),
+        apps: () => "files terminal calculator editor",
+        clear: () => CLEAR,
+        edit: (a) => {need(a, 1, "edit <files>"); openWindow("editor", {path: abs(a[0])}); return "";},
+        open: (a) => {
+    need(a, 1, "open <app|path>");
+
+    const key = {
+        files: "files",
+        terminal: "terminal",
+        term: "terminal",
+        calc: "calculator",
+        calculator: "calculator",
+        editor: "editor",
+        edit: "editor"
+    }[a[0].toLowerCase()];
+
+    if (key) {
+        openWindow(key);
+        return "";
+    }
+
+    openPath(abs(a[0]));
+    return "";
+},
+    };
+    CMDS.nano = CMDS.code = CMDS.edit;
+    CMDS.dir = CMDS.ls;
+    CMDS.type = CMDS.cat;
+
+    function exex(line) {
+        const toks = tokenize(line);
+        let redir = null;
+        const argv = [];
+        for (let i= 0; i < toks.length; i++){
+            if (toks[i].op) {
+                const f = toks[i + 1];
+                if (!f || f.op) throw new Error("syntax error near '>'");
+                redir = {append: toks[i].s === ">>", file: f.s};
+                i++;
+            }else argv.push(toks[i].s);
+        }
+        if (!argv.length) throw new Error("missing command");
+        const fn = own(CMDS, argv[0]) ? CMDS[argv[0]] : null;
+       if (!fn) throw new Error(argv[0] + ":command not found (try 'help')");
+       const res = fn(argv.slice(1));
+       if (res === CLEAR) {out.innerHTML = ""; return;}
+       if (redir) fsWrite(abs(redir.file), res + (res && !res.endsWith("\n") ? "\n" : ""), redir.append);
+       else if (res) print(res);
+        }
+
+        function run(line) {
+            print(promptStr() + " " + line, "cmd");
+            if (!line.trim()) return;
+            if (hist[hist.length - 1] !== line) hist.push(line);
+            hi = hist.length;
+            try { exex(line); }catch (e) {print(e.message, "err");}
+        }
+
+        function complete() {
+            const v = inp.value.slice(0, inp.selectionStart), m = v.match(/(\S*)$/), word = m[1], head = v.slice(0, v.length - word.length);
+            const first = !head.trim();
+            let cands, dirPart = "", prefix = word;
+            if (first) cands = Object.keys(CMDS).filter((c) =>c.startsWith(word));
+            else{
+                const i = word.lastIndexOf("/");
+                dirPart = i >= 0 ? word.slice(0, i + 1) : "";
+                prefix = word.slice(i + 1);
+                const d = abs(dirPart || ".");
+                cands = fsList(d).filter((n) => n.startsWith(prefix)).map((n) => n + (node(join(d, n)).t === "d" ? "/" : ""));
+            }
+            if (!cands.length) return;
+            let common = cands[0];
+            cands.forEach((c) => {while (!c.startsWith(common)) common = common.slice (0, -1); });
+            if (cands.length >  1 && common === prefix) print(cands.join(" "));
+            inp.value = head + dirPart + (cands.length === 1 && !first && !common.endsWith("/") ? common + "" : common) + inp.value.slice(inp.selectionStart);
+        }
+
+        inp.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {const l = inp.value; inp.value = ""; run(l); }
+            else if (e.key === "ArrowUp") {e.preventDefault(); if (hi > 0 ) inp.value = hist[--hi]; }
+            else if (e.key === "ArrowDown") {e.preventDefault(); inp.value = hi < hist.length - 1 ? hist[++hi] : ((hi = hist.length), ""); }
+            else if (e.key === "Tab") {e.preventDefault(); complete(); }
+            else if (e.ctrlKey && e.key.toLowerCase() === "l") {e.preventDefault(); out.innerHTML ="";}
+            else if (e.ctrlKey && e.key.toLowerCase() === "c") {print(promptStr() + " " + inp.value + "^C", "cmd"); inp.value = "";
+            }
+        });
+        b.addEventListener("click", () => {if (!getSelection().toString()) inp.focus(); });
+        win.activate = () => inp.focus();
+        print("WebOS terminal. Type 'help' to see commands.");
+        refresh();
+     }
+
+     function appCalc(win){
+        let expr = "", done = false;
+        const b = win.body;
+        b.classList.add("calc");
+        b.tabIndex = 0;
+        const keys = [["C", "C", "fn"], ["(","("," fn"],[")",")","fn"],["❎","back","fn"],["7"],["8"],["9"],["➗","/","op"],["4"],["5"],["6"],["x","*","op"],
+    ["1"],["2"],["3"],["_","-","op"],["0"],["."],["%","%","op"],["+","+","op"]];
+    b.innerHTML = '<div class="cdisp"><div class="cexpr"></div><div class="cout">0</div></div><div class="ckeys">' +
+    keys.map(([l, k, c])=> `<button class="${c|| ""}" data-k="${k || l}">${l}</button>`).join("")+ '<button class="eq" data-k="=">=</button></div>';
+    const pretty =(s)=> s.replace(/\*/g,"x").replace(/\//g,"➗").replace(/-/g,"-");
+    const show = (res) => {
+    $(".cout", b).textContent =
+        res != null ? res : expr ? pretty(expr) : "0";
+};
+
+    function evaluate(){
+        if (!expr) return;
+        const cleaned = expr.replace(/%/g, "/100");
+        try{
+            if (!/^[0-9+\-*/.() ]+$/.test(cleaned)) throw new Error("bad");
+            const v = Function('"use strict"; return(' + cleaned + ")")();
+            if (typeof v !== "number" || !isFinite(v)){
+
+            throw new Error("math");
+            }
+            $(".cexpr", b).textContent = pretty(expr) + "=";
+            expr = String(Number(v.toPrecision(12)));
+            done = true;
+            show();
+        }catch(e) {
+            $(".cexpr", b).textContent = pretty(expr);
+            expr = "";
+            show("Error");
+        }
+    }
+    function press(k) {
+        const isOp = "+-*/%".includes(k);
+        if (k === "C") {expr = ""; $(".cexpr", b).textContent = "";}
+        else if (k === "back") expr = expr.slice(0,-1);
+        else if (k === "=") return evaluate();
+        else{
+            if (done  && !isOp) expr = "";
+            done = false;
+            const last = expr.slice(-1);
+            if (isOp && !expr &&  k !== "-") return;
+            if ("+-*/".includes(k) && "+-*/".includes(last)) expr = expr.slice(0, -1);
+            expr += k;
+        }
+        show();
+    }
+    b.addEventListener("click", (e) => {const btn = e.target.closest("[data-k]"); if (btn) press(btn.dataset.k); });
+    b.addEventListener("keydown", (e) => {
+        if (/^[0-9.+\-*/%()]$/.test(e.key)) press(e.key);
+        else if (e.key === "Enter" || e.key === "=") {e.preventDefault(); press("=");}
+        else if (e.key === "Backspace") press ("back");
+        else if (e.key === "Escape") press("C");
+    });
+win.activate = () => b.focus();
+    }
+
+    function appEdit(win, opts){
+        let path= opts.path? resolve (HOME, opts.path):null, dirty =false;
+        const b = win.body;
+       b.innerHTML =
+    '<div class="bar">' +
+    '<button data-a="new">New</button>' +
+    '<button data-a="save">📇 Save</button>' +
+    '<button data-a="as">Save as...</button>' +
+    '<span class="edname"></span></div>' +
+    '<textarea class="ed" spellcheck="false"></textarea>' +
+    '<div class="status"></div>';
+
+    const ta = $(".ed", b);
+    const nameEl = $(".edname", b);
+    const status = $(".status", b);
+
+       if (path) {
+        const n = node(path);
+        if (n && n.t === "d") {toast("That is a folder"); path = null;}
+        else if (n) ta.value = n.s;
+       }
+       function refresh() {
+        const name = path ? basename(path) : "Untitled";
+        nameEl.textContent = (path || "Unsaved file") + (dirty ? " . unsaved changes":"");
+        setTitle(win, (dirty ? "." : "") + name + " (Editor)");
+        const before = ta.value.slice(0, ta.selectionStart), ln = before.split("\n");
+        status.textContent = `Ln ${ln.length}, Col ${ln[ln.length - 1].length +1} . ${ta.value.length} chars`;
+       }
+       function save() {
+        if (!path) return saveAs();
+
+        try {
+            fsWrite(path, ta.value);
+             dirty = false;
+              refresh();
+               toast("Saved" + basename(path));
+             } catch (e) {
+                toast(e.message);
+            }
+       }
+       function saveAs() {
+        const name = (prompt("Save as (name or full path):", path|| "notes.txt") || "").trim();
+        if (!name) return;
+        const target = resolve(HOME + "/Document", name), ex = node(target);
+        if (ex && ex.t === "d") return toast ("That is a folder");
+        if (ex && target !== path && !confirm(`Overwrite ${basename(target)}?`)) return;
+        try {fsWrite(target, ta.value); path = target; dirty = false; refresh(); toast("Saved " + basename(target)); } catch (e) {toast(e.message); }
+       }
+       b.addEventListener("click", (e) => {
+        const a = e.target.closest("[data-a]");
+        if (!a) return;
+        if (a.dataset.a === "save") save();
+        else if (a.dataset.a === "as") saveAs();
+        else if (!dirty || confirm("Discard unsaved changes?")) {path = null; ta.value = ""; dirty = false; refresh(); }
+       });
+       ta.addEventListener("input", () => {dirty = true; refresh(); });
+       ["keyup", "click"].forEach((ev) => ta.addEventListener(ev, refresh));
+       ta.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey ||  e.metaKey) &&  e.key.toLowerCase() === "s") {e.preventDefault(); save(); }
+        else if (e.key === "Tab") {
+            e.preventDefault();
+            const s = ta.selectionStart;
+            ta.setRangeText(" ", s, ta.selectionEnd, "end");
+            dirty = true;
+            refresh();
+        }
+       });
+       win.canClose = () => !dirty || confirm("Close without saving your changes?");
+       win.activate = () => ta.focus();
+       refresh();
+        }
+
+        const ICONS = [
+    ["files", "Files"],
+    ["terminal", "Terminal"],
+    ["calculator", "Calculator"],
+    ["editor", "Text Editor"]
+];
+        let lastPtr = "mouse";
+        $("#icons").innerHTML = ICONS.map(([k, l]) => `<div class="icon" data-k="${k}"><span class="g">${APPS[k].icon}</span><span class="l">${l}</span></div>`).join("");
+        $("#icons").addEventListener("pointerdown", (e) => {lastPtr = e.pointerType; });
+        $("#icons").addEventListener("click", (e) => {
+            const ic = e.target.closest(".icon");
+            if (!ic) return;
+
+            document.querySelectorAll(".icon").forEach((i) =>
+             i.classList.toggle("sel", i === ic));
+
+            if (lastPtr === "touch" || e.detail >= 2){ 
+            openWindow(ic.dataset.k);
+            }
+        });
+       
+const menu = $("#startMenu");
+const startBtn = $("#startBtn");
+
+startBtn.addEventListener("click", () => {
+    menu.classList.toggle("open");
+});
+
+
+menu.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-k]");
+    if (!b) return;
+
+    const k = b.dataset.k;
+
+    menu.classList.remove("open");
+
+    if (k === "_reset") {
+        if (!confirm("Delete all your files and restore WebOS?")) return;
+
+        [...wins].forEach((w) => {
+            w.canClose = null;
+            closeWin(w);
+        });
+
+        ROOT = defaultFs();
+        changed();
+
+        toast("WebOS has been reset");
+    } else {
+        openWindow(k);
+    }
+});
+
+document.addEventListener("click", (e) => {
+    if (!menu.contains(e.target) && !startBtn.contains(e.target)) {
+        menu.classList.remove("open");
+    }
+});
+
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+        menu.classList.remove("open");
+    }
+});
+
+        const clock = () => {
+            $("#clock").textContent = new Date().toLocaleTimeString([], {
+                hour: "2-digit", 
+                minute: "2-digit"
+            });
+        };
+        clock();
+        openWindow("editor");
+        setInterval(clock, 15000);
+        </script>
+    
+</body></html>
