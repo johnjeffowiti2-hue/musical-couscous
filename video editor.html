@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title> Pixel Studio</title>
+        <style>
+            *{
+box-sizing: border-box;
+            }
+            body{
+                margin: 0;
+                background-color: #0f172a;
+                color: #e2e8f0;
+                font-family:"Segoe UI", system-ui, sans-serif;
+                padding: 10px;
+            }
+            h1{
+                font-size: 1.2rem;
+                margin: 0 0 8px;
+               position: sticky;
+                top: 0; 
+            }
+            .app{
+                display: flex;
+                flex-wrap: wrap;
+                gap: 12px;
+                max-width: 1100px;
+                margin: 0 auto;
+            }
+            .stage{
+                flex: 1;
+                min-width: 0;
+            }
+            .side{
+                flex: 0 0 260px;
+                width: 100%;
+                max-width: 260px;
+            }
+            .bar{
+                display: flex;
+                gap: 6px;
+                margin-bottom: 8px;
+                flex-wrap: wrap;
+                align-items: center;
+                position: sticky;
+                top: 0;
+            }
+            button.on{
+                background: #2563eb;
+            }
+            button:disabled{
+                opacity: 0.35;
+                cursor: default;
+            }
+            button.primary{
+                background: #38bdf8;
+                color: #0284c7;
+            }
+            input[type="color"]{
+                width: 38px;
+                height: 34px;
+                padding: 0;
+                border: none;
+                background: none;
+            }
+            input[type="range"]{
+                vertical-align: middle;
+            }
+            canvas#view{
+                display: block;
+                width: 100%;
+                height: auto;
+                touch-action: none;
+                cursor: crosshair;
+                border: 2px solid #475569;
+                border-radius: 6px;
+                background-image:
+                linear-gradient(45deg, #cbd5e1 25%, transparent 25%, transparent 75%,#cbd5e1 75%),
+                linear-gradient(45deg, #cbd5e1 25%, #f8fafc 25%, #f8fafc 75%,#cbd5e1 75%);
+                background-size: 20px 20px;
+                background-position: 0 0, 10px 10px;
+            }
+            .panel{
+                background: #1e293b;
+                padding: 10px;
+                border-radius: 10px;
+                margin-bottom: 10px;
+            }
+            .panel h2{
+                margin: 0 0 8px;
+                opacity: 0.8;
+                font-size: 0.9rem;
+            }
+            .layer{
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 6px 8px;
+                border-radius: 8px;
+                background: #334155;
+                margin-bottom: 4px;
+                cursor: pointer;
+            }
+            .layer.active{
+                outline:2px solid #38bdf8;
+            }
+            .layer span{
+                flex: 1;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .layer.eye{
+                background:none;
+                padding: 0 4px;
+            }
+            .filters{
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+            label{
+                font-size: 0.85rem;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>🎨 Pixel Studio</h1>
+        <div class="app">
+            <div class="stage">
+                <div class="bar">
+                    <button id="undoBtn">&curarr; Undo</button>
+                    <button id="redoBtn">&cularr; Redo</button>
+                    <button id="brushBtn" class="on">🖌️ Brush</button>
+                    <button id="eraserBtn">🧽 Eraser</button>
+                    <input type="color" id="color" value="#ef4444"/>
+                    <label>Size<input type="range" id="size" min="1" max="60" value="8"/></label>
+                </div>
+                <canvas id="view" width="800" height="600"></canvas>
+            </div>
+
+            <div class="side">
+                <div class="panel">
+                    <h2>LAYERS</h2>
+                    <div class="bar" style="margin-top: 8px">
+                        <button id="addLayer">➕ Add </button>
+                        <button id="dupLayer">🔄 Copy</button>
+                        <button id="delLayer">🗑️ Delete</button>
+                        <button id="upLayer">⬆️ Up</button>
+                        <button id="downLayer">⬇️ Down</button>
+                    </div>
+                    <label>Opacity<input type="range" id="opacity" min="0" max="100" value="100"/></label>
+                    <div id="layerList"></div>
+                    <div class="bar" style="margin-top:8px">
+                        <button id="fillBtn">Fill layer</button>
+                        <button id="imgBtn">📷Add image</button>
+                        <input type="file" id="imgInput" accept="image/*" hidden/>
+                    </div>
+                </div>
+                <div class="panel">
+                    <h2>FILTERS (active layer)</h2>
+                    <div class="filters" id="filters"></div>
+                    </div>
+                    <div class="panel">
+                        <h2>EXPORT</h2>
+                    <div class="bar">
+                        <select id="fmt">
+                            <option value="png">PNG</option>
+                            <option value="jpg">JPG</option>
+                        </select>
+                        <button class="primary" id="exportBtn">⬇️ Download</button>
+                    </div>
+                    </div>
+            </div>
+        </div>
+
+        <script>
+            const W = 800, H = 600;
+            const view = document.getElementById("view");
+                const vctx = view.getContext("2d");
+                const MAX_HISTORY = 20;
+
+          let layers = [];
+          let active = 0;
+          let history = [];
+          let hIdx = -1;
+          let tool = "brush";
+          let layerCount = 0;
+          
+         function makeLayer(name){
+            const c = document.createElement("canvas");
+            c.width = W; c.height = H;
+            return {name, canvas: c, ctx: c.getContext("2d",{willReadFrequently: true}), visible: true, opacity: 1};
+         } 
+
+         function drawLayers(ctx){
+            layers.forEach((l) => {
+                if (!l.visible) return;
+                ctx.globalAlpha = l.opacity;
+                ctx.drawImage(l.canvas, 0, 0);
+            });
+            ctx.globalAlpha = 1;
+         }
+
+         function render(){
+            vctx.clearRect(0, 0, W, H);
+            drawLayers(vctx);
+         }
+
+         function commit(){
+            const state = {
+                active,
+                layers: layers.map((l) => ({
+                    name: l.name, visible: l.visible, opacity: l.opacity,
+                    data: l.ctx.getImageData(0,0,W,H),
+                })),
+            };
+            history = history.slice(0, hIdx + 1);
+            history.push(state);
+            if (history.length > MAX_HISTORY) history.shift();
+            hIdx = history.length - 1;
+            updateButtons();
+         }
+
+         function restore(i){
+            const state = history[i];
+            layers = state.layers.map((s) => {
+                const l = makeLayer(s.name);
+                l.visible =  s.visible; l.opacity = s.opacity;
+                l.ctx.putImageData(s.data,0,0);
+                return l;
+            });
+            active = Math.min(state.active, layers.length -1);
+            render(); renderPanel(); updateButtons();
+         }
+
+         function undo() {
+            if (hIdx > 0){
+                hIdx--; restore(hIdx);
+            }
+         }
+         function redo(){
+            if (hIdx < history.length -1) {
+                hIdx++; restore(hIdx);
+            }
+         }
+
+         function updateButtons(){
+            document.getElementById("undoBtn").disabled = hIdx <= 0;
+            document.getElementById("redoBtn").disabled = hIdx >= history.length -1;
+         }
+
+         document.getElementById("undoBtn").onclick = undo;
+         document.getElementById("redoBtn").onclick = redo;
+         document.addEventListener("keydown", (e) => {
+            if (!(e.ctrlKey|| e.metaKey)) return;
+            const k = e.key.toLowerCase();
+            if (k === "z" && !e.shiftKey){e.preventDefault(); undo();}
+            else if (k ==="y" || (k ==="z" && e.shiftKey)) {e.preventDefault(); redo();}
+         });
+
+         function renderPanel(){
+            const list = document.getElementById("layerList");
+            list.innerHTML = "";
+            for (let i = layers.length - 1; i >= 0; i--){
+                const l = layers[i];
+               const row = document.createElement("div");
+            row.className = "layer" + (i === active ? "active":"");
+
+            const eye = document.createElement("button");
+            eye.className = "eye";
+            eye.textContent = l.visible ? "👁️":"🚫";
+            eye.onclick = (e) => {
+                e.stopPropagation();
+                l.visible = !l.visible;
+                render(); renderPanel(); commit();
+            };
+        const name = document.createElement("span");
+        name.textContent = l.name;
+        
+        row.append(eye, name);
+        row.onclick = () => {active = i; renderPanel();};
+        list.appendChild(row);
+                
+            }
+        document.getElementById("opacity").value = Math.round(layers[active].opacity * 100);
+         }
+
+         document.getElementById("addLayer").onclick = () => {
+            layers.push(makeLayer("Layer" + ++layerCount));
+            active = layers.length - 1;
+            render(); renderPanel(); commit();
+         };
+
+         document.getElementById("dupLayer").onclick = () => {
+
+            if (layers.length === 0) return;
+
+            const src = layers[active];
+
+            const copy = makeLayer(src.name + "copy");
+
+            copy.ctx.drawImage(src.canvas,0,0);
+
+            copy.opacity = src.opacity;
+            copy.visible = src.visible;
+
+            layers.splice(active + 1,0, copy);
+
+            active++;
+
+            render(); renderPanel(); commit();
+         };
+
+         document.getElementById("delLayer").onclick = () => {
+            if (layers.length <= 1){
+                alert("You must keep at least one layer!");
+             return;
+            }
+
+            layers.splice(active, 1);
+
+            active = Math.max(0, active - 1);
+
+            render(); renderPanel(); commit();
+         };
+
+        function moveLayer(dir){
+            const j = active + dir;
+            if (j<0 ||j>=layers.length) return;
+                [layers[active], layers[j]] = [layers[j], layers[active]];
+                active = j;
+                render(); renderPanel(); commit();
+        }
+        document.getElementById("upLayer").onclick = () => moveLayer(1);
+        document.getElementById("downLayer").onclick = () => moveLayer(-1);
+
+       const opacityEl = document.getElementById("opacity");
+      opacityEl.oninput = () => {layers[active].opacity = opacityEl.value / 100; render(); };
+      opacityEl.onchange = () => commit();
+
+      document.getElementById("fillBtn").onclick = () => {
+        const l = layers[active];
+        l.ctx.globalCompositeOperation = "source-over";
+        l.ctx.fillStyle = colorEl.value;
+        l.ctx.fillRect(0,0,W,H);
+        render(); commit();
+      };
+
+    const colorEl = document.getElementById("color");
+    const sizeEl = document.getElementById("size");
+    let drawing = false, last = null;
+
+    function pos(e){
+        const r = view.getBoundingClientRect();
+        return { x:(e.clientX - r.left) * W/r.width, y: (e.clientY - r.top) * H/ r.height};
+    }
+    
+    function strokeTo(p){
+        const l = layers[active];
+        const c = l.ctx;
+        c.globalCompositeOperation = tool === "eraser" ? "destination-out" : "source-over";
+        c.strokeStyle = colorEl.value;
+        c.lineWidth = Number(sizeEl.value);
+        c.lineCap = "round";
+        c.lineJoin = "round";
+        c.beginPath();
+        c.moveTo(last.x, last.y);
+        c.lineTo(p.x, p.y);
+        c.stroke();
+        last = p;
+        render();
+    }
+
+    view.addEventListener("pointerdown", (e) => {
+    if (!layers[active].visible) return;
+
+    drawing = true;
+
+    view.setPointerCapture(e.pointerId);
+
+    last = pos(e);
+
+    const c = layers[active].ctx;
+
+    c.globalCompositeOperation =
+        tool === "eraser" ? "destination-out" : "source-over";
+
+    c.fillStyle = colorEl.value;
+    c.beginPath();
+    c.arc(last.x, last.y, Number(sizeEl.value) / 2, 0, Math.PI * 2);
+    c.fill();
+
+    render();
+});
+
+view.addEventListener("pointermove", (e) => {
+    if (!drawing) return;
+
+    strokeTo(pos(e));
+});
+
+view.addEventListener("pointerup", (e) => {
+    if (!drawing) return;
+
+    drawing = false;
+    last = null;
+
+    commit();
+});
+
+view.addEventListener("pointercancel", () => {
+    if (!drawing) return;
+
+    drawing = false;
+    last = null;
+
+    commit();
+});
+    function setTool(t){
+        tool = t;
+   
+    document.getElementById("brushBtn").classList.toggle("on", t=== "brush");
+    document.getElementById("eraserBtn").classList.toggle("on", t=== "eraser");
+    }
+          document.getElementById("brushBtn").onclick = () => setTool("brush");
+        document.getElementById("eraserBtn").onclick = () => setTool("eraser");
+
+    function boxBlur(img, r){
+    const src = img.data;
+    const tmp = new Uint8ClampedArray(src.length);
+
+    for(let y = 0; y < H; y++){
+        for(let x = 0; x < W; x++){
+            for(let c = 0; c < 4; c++){
+
+                let sum = 0, n = 0;
+
+                for(let k = -r; k <= r; k++){
+                    const xx = x + k;
+
+                    if(xx < 0 || xx >= W) continue;
+
+                    sum += src[(y * W + xx) * 4 + c];
+                    n++;
+                }
+
+                tmp[(y * W + x) * 4 + c] = sum / n;
+            }
+        }
+    }
+
+    for(let y = 0; y < H; y++){
+        for(let x = 0; x < W; x++){
+            for(let c = 0; c < 4; c++){
+
+                let sum = 0, n = 0;
+
+                for(let k = -r; k <= r; k++){
+                    const yy = y + k;
+
+                    if(yy < 0 || yy >= H) continue;
+
+                    sum += tmp[(yy * W + x) * 4 + c];
+                    n++;
+                }
+
+                img.data[(y * W + x) * 4 + c] = sum / n;
+            }
+        }
+    }
+}
+
+       
+
+
+        const FILTERS = {
+            Grayscale(img){
+                const d  = img.data;
+                for (let i = 0; i<d.length; i += 4){
+                    const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                    d[i] = d[i + 1] = d[i+ 2] = g;
+                }
+            },
+            Sepia(img){
+                const d = img.data;
+                for (let i  = 0; i < d.length; i += 4){
+                    const r = d[i], g=d[i+1], b = d[i + 2];
+                    d[i] = 0.393 * r + 0.769 * g + 0.189 * b;
+                    d[i + 1] = 0.349 * r + 0.686 * g + 0.168 * b;
+                    d[i + 2] = 0.272 * r + 0.534 * g + 0.131 * b;
+                }
+            },
+            Invert(img){
+                const d = img.data;
+                for (let i = 0; i < d.length; i += 4){
+                    d[i] = 255 - d[i]; d[i + 1] = 255 - d[i+1]; d[i+2] = 255 - d[i+2];
+                }
+            },
+            Brighter(img){
+                const d = img.data;
+                for (let i = 0; i < d.length; i += 4){
+                    d[i] += 30; d[i + 1] += 30; d[i + 2] +=30;
+                }
+            },
+            Darker(img){
+                const d = img.data, f = 1.3;
+                for (let i=0; i< d.length; i += 4){
+                    d[i] -= 30; d[i + 1] -= 30; d[i + 2] -= 30;
+                }
+            },
+            Contrast(img){
+                const d = img.data, f = 1.3;
+                for (let i = 0; i<d.length; i+= 4){
+                    d[i] = (d[i] - 128) * f + 128;
+                    d[i + 1] = (d[i + 1] - 128) * f + 128;
+                    d[i + 2] = (d[i + 2] - 128) * f + 128;
+                }
+            },
+            Blur(img){boxBlur(img, 3);},
+            Pixelate(img){
+                const d = img.data, s = 10;
+                for (let y = 0; y < H; y += s){
+                    for (let x = 0; x < W; x += s){
+                        const si = (y * W + x) * 4;
+                        for (let yy = y; yy < Math.min(y + s, H); yy++){
+                            for (let xx = x; xx < Math.min(x + s, W); xx++){
+                                const di = (yy * W + xx) * 4;
+                                d[di] =d[si]; d[di + 1] = d[di+2] = d[si+2]; d[di + 3] =d[si+3];
+                            }
+                        }
+                    }
+                }
+            },
+        };
+
+        const filtersEl = document.getElementById("filters");
+        Object.keys(FILTERS).forEach((name) => {
+            const b = document.createElement("button");
+            b.textContent = name;
+            b.onclick = () => {
+                const l = layers[active];
+                const img = l.ctx.getImageData(0,0,W,H);
+                FILTERS[name](img);
+                l.ctx.putImageData(img,0,0);
+                render(); commit();
+            };
+            filtersEl.appendChild(b);
+        });
+
+        const imgInput = document.getElementById("imgInput");
+        document.getElementById("imgBtn").onclick = () => {imgInput.click();};
+        imgInput.onchange = () => {
+            const file = imgInput.files[0];
+            if (!file) return;
+           
+            if (!file.type.startsWith("image/")){
+                alert("Please select an image file.");
+                imgInput.value = "";
+                return;
+            }
+            const url = URL.createObjectURL(file);
+            const img = new Image();
+            img.onload = () => {
+                const s = Math.min(W/img.width, H/img.height);
+                const w = img.width * s;
+                 const h = img.height * s;
+                const layer = makeLayer(file.name.slice(0,18));
+
+                layer.ctx.drawImage(
+                    img,
+                    (W - w) / 2,
+                    (H - h) / 2,
+                    w,
+                    h
+                );
+
+                layers.push(layer);
+
+                active = layers.length -1;
+                URL.revokeObjectURL(url);
+
+                render(); renderPanel(); commit();
+            };
+
+            img.onerror = () => {
+                alert("Unable to load this image.");
+                URL.revokeObjectURL(url);
+            };
+            img.src = url;
+        };
+
+        document.getElementById("exportBtn").onclick = () => {
+            const fmt = document.getElementById("fmt").value;
+            const out = document.createElement("canvas");
+            out.width = W; out.height = H;
+            const o =out.getContext("2d");
+            if (fmt === "jpg"){o.fillStyle="#ffffff"; o.fillRect(0,0,W,H);}
+            drawLayers(o);
+            out.toBlob((blob) => {
+                const a = document.createElement("a");
+                a.href = URL.createObjectURL(blob);
+                a.download = "pixel-studio." + (fmt === "jpg"? "jpg" : "png");
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            },
+             fmt === "jpg"? "image/jpeg" : "image/png", 0.92);
+        };
+
+        const bg = makeLayer("Background");
+        bg.ctx.fillStyle = "#ffffff";
+        bg.ctx.fillRect(0,0,W,H);
+       layers.push(bg);
+       layers.push(makeLayer("Layer" + ++layerCount));
+       active = 1;
+       render(); renderPanel(); commit();
+        </script>
+    </body>
+</html>
