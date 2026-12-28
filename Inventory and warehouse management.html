@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8"/>
+        <meta  name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <title>BizCore</title>
+        <style>
+            :root{
+                --bg: #0b1220;
+                --panel:#162032;
+                --panel2:#1e2b42;
+                --line: #2a3a55;
+                --txt:#e2e8f0;
+                --mut:#8b9ab5;
+                --acc:#38bdf8;
+                --ok:#4ade80;
+                --warn:#fbbf24;
+                --bad: #f87171;
+            }
+            *{
+                box-sizing: border-box;
+            }
+            body{
+                background: var(--bg);
+
+                color: var(--txt);
+                font: 14px "Segoe UI", sans-serif;
+            }
+            html, body {
+                height: 100%;
+                margin: 0;
+            }
+            #app{
+                display: grid;
+                grid-template-columns: 210px 1fr;
+                height: 100vh;
+            }
+            #nav{
+                background: var(--panel);
+                border-right: 1px solid var(--line);
+                padding: 12px 8px;
+                overflow-y: auto;
+            }
+            main{
+                display: flex;
+                flex-direction: column;
+                min-width: 0;
+            }
+            #top{
+                display: flex;
+                gap: 8px;
+                align-items: center;
+                padding: 10px 18px;
+                background: var(--panel);
+                border-bottom: 1px solid var(--line);
+                flex-wrap: wrap;
+            }
+            #view{
+                flex: 1;
+                overflow: auto;
+                padding: 18px;
+            }
+            #toast {
+                position: fixed;
+                left: 50%;
+                bottom: 20px;
+                transform: translateX(-50%);
+                background: var(--acc);
+                color: #0b1220;
+                padding: 9px 18px;
+                border-radius: 18px;
+                font-weight: 600;
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity .2s;
+                z-index: 100;
+                max-width: 90vw;
+                text-align: center;
+            }
+            button, input, select, textarea{
+                font: inherit;
+                color: inherit;
+            }
+            button{
+                background: #334155;
+                border: none;
+                border-radius: 8px;
+                padding: 7px 12px;
+                cursor: pointer;
+            }
+            button:hover{
+                filter: brightness(3.15);
+            }
+            button.pri{
+                background: var(--acc);
+                color: #0b1220;
+                font-weight: 700;
+            }
+            button.dng{
+                background: #7f1d1d;
+            }
+            button.sm{
+                padding: 3px 8px;
+                font-size: .78rem;
+                border-radius: 6px;
+            }
+            button.x{
+                background: none;
+                color: var(--bad);
+                padding: 2px 8px;
+            }
+            input, select, textarea{
+                background: #0b1220;
+                border: 1px solid #475469;
+                border-radius: 8px;
+                padding: 7px 9px;
+                width: 100%;
+            }
+            input:focus, select:focus, textarea:focus {
+                outline: 2px solid var(--acc); 
+                outline-offset: -1px;
+            }
+            h2{
+                margin: 0 0 4px;
+                font-size: 1.35rem;
+            }
+            h3{
+                margin: 0 0 10px; 
+                font-size: 1rem;
+            }
+            .mut{
+                color: var(--mut);
+            }
+            .num{
+                text-align: right;
+                font-variant-numeric: tabular-nums;
+                white-space: nowrap;
+            }
+            .ok{
+                color: var(--ok);
+            }
+            .bad{
+                color: var(--bad);
+            }
+            .warn{
+                color: var(--warn);
+            }
+            #nav .logo {
+                font-weight: 800;
+                font-size: 1.2rem;
+                padding: 6px 10px 14px;
+            }
+            #nav button{
+                display: flex;
+                width: 100%;
+                justify-content: space-between;
+                align-items: center;
+                background: none;
+                text-align: left;
+                padding: 9px 10px;
+                margin-bottom: 2px;
+                border-radius: 8px;
+            }
+            #nav button.on {
+                background: #1e3a5f;
+                color: var(--acc);
+                font-weight: 600;
+            }
+            #nav .cnt{
+                background: var(--bad);
+                color: #fff;
+                border-radius: 10px;
+                font-size: .7rem;
+                padding: 1px 7px;
+            }
+            #top .co{
+                font-weight: 700;
+                flex: 1;
+                min-width: 120px;
+            }
+            #menuBtn{
+                display: none;
+            }
+            .tabs {
+                display: flex;
+                gap: 4px;
+                margin: 10px 0 14px;
+                border-bottom: 1px solid var(--line);
+                flex-wrap: wrap;
+            }
+            .tabs button {
+                background: none;
+                border-radius: 8px 8px 0 0;
+                color: var(--mut);
+            }
+            .tabs button.on{
+                color: var(--acc);
+                border-bottom: 2px solid var(--acc);
+                font-weight: 600;
+            }
+            .bar{
+                display: flex;
+                gap: 8px;
+                margin-bottom: 12px;
+                flex-wrap: wrap;
+                align-items: center;
+            }
+            .bar .search {
+                max-width: 260px;
+            }
+            .bar .sp{
+                flex: 1;
+            }
+            .card {
+                background: var(--panel);
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                padding: 14px;
+                margin-bottom: 14px;
+            }
+            .kpis {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+                gap: 12px;
+                margin-bottom: 14px;
+            }
+            .kpi {
+                background: var(--panel);
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                padding: 12px 14px;
+            }
+            .kpi small {
+                color: var(--mut);
+                display: block;
+                margin-bottom: 4px;
+            }
+            .kpi b {
+                font-size: 1.25rem;
+                font-variant-numeric: tabular-nums;
+            }
+            .kpi .sub{
+                font-size: .75rem;
+                color: var(--mut);
+                margin-top: 2px;
+            }
+            .cols{
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+                gap: 14px;
+            }
+            .tw {
+                overflow-x: auto;
+                background: var(--panel);
+                border: 1px solid var(--line);
+                border-radius: 12px;
+            }
+            table{
+                width: 100%;
+                border-collapse: collapse;
+            }
+            th{
+                text-align: left;
+                font-size: .72rem;
+                text-transform: uppercase;
+                letter-spacing: .05rem;
+                color: var(--mut);
+                padding: 9px 10px;
+                background: var(--panel2);
+                white-space: nowrap;
+            }
+            th.num{
+                text-align: right;
+            }
+            td{
+                padding: 8px 10px;
+                border-top: 1px solid var(--line);
+                vertical-align: middle;
+            }
+            tr:hover td{
+                background: #ffffff08;
+            }
+            tr.tot td{
+                font-weight: 700;
+                background: var(--panel2);
+            }
+            td .acts {
+                display: flex;
+                gap: 4px;
+                flex-wrap: wrap;
+            }
+            .empty{
+                padding: 30px; 
+                text-align: center;
+                color: var(--mut);
+                background: var(--panel);
+                border: 1px dashed var(--line);
+                border-radius: 12px;
+            }
+            .b{
+                display: inline-block;
+                padding: 2px 9px;
+                border-radius: 10px;
+                font-size: .72rem;
+                font-weight: 600;
+                background: #334155;
+            }
+            .b.paid, .b.received, .b.posted{
+                background: #14532d;
+                color: #86efac;
+            }
+            .b.partial, .b.ordered {
+                background: #713f12;
+                color: #fde68a;
+            }
+            .b.overdue, .b.void, .b.cancelled {
+                background: #7f1d1d;
+                color: #fecaca;
+            }
+            .b.unpaid{
+                background: #1e3a5f;
+                color: #bae6fd;
+            }
+            .rep h3 {
+                margin-top: 16px;
+            }
+            .note{
+                font-size: .8rem;
+                color: var(--mut);
+                margin: 6px 0;
+            }
+            .modal-bg {
+                position: fixed;
+                inset: 0;
+                background: #000b;
+                display: flex;
+                align-items: flex-start;
+                justify-content: center;
+                padding: 30px 12px;
+                overflow: auto;
+                z-index: 50;
+            }
+            .modal{
+                background: var(--panel);
+                border: 1px solid var(--line);
+                border-radius: 14px;
+                width: 100%;
+                max-width: 560px;
+                padding: 18px;
+            }
+            .modal.wide{
+                max-width: 860px;
+            }
+            .modal h3{
+                font-size: 1.15rem;
+            }
+            .fg{
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px 12px;
+            }
+            .fg .full{
+                grid-column: 1/-1;
+            }
+            .fg label{
+                display: block;
+                font-size: .78rem;
+                color: var(--mut);
+                margin-bottom: 3px;
+            }
+            .mfoot{
+                display: flex;
+                justify-content: flex-end;
+                gap: 8px;
+                margin-top: 16px;
+            }
+            .lines input, .lines select{
+                padding: 5px 7px;
+            }
+            .lines td{
+                padding: 4px;
+            }
+            .avail{
+                font-size: .72rem;
+                color: var(--mut);
+            }
+            .totbox{
+                margin-left: auto;
+                width: 260px;
+                margin-top: 10px;
+            }
+            .totbox div{
+                display: flex;
+                justify-content: space-between;
+                padding: 3px 0;
+            }
+            .totbox .g{
+                border-top: 1px solid var(--line);
+                font-weight: 700;
+                font-size: 1.05rem;
+                margin-top: 4px;
+                padding-top: 6px;
+            }
+            .doc{
+                background: #fff;
+                color: #111;
+                padding: 22px;
+                border-radius: 8px;
+            }
+            .doc table {
+                color: #111;
+            }
+            .doc th{
+                background: #eee;
+                color: #333;
+            }
+            .doc td{
+                border-color: #ddd;
+            }
+            .doc tr:hover td {
+                background: none;
+            }
+            .doc .hd {
+                display: flex;
+                justify-content: space-between;
+                gap: 12px;
+                flex-wrap: wrap;
+                margin-bottom: 14px;
+            }
+            .doc .tw {
+                background: none;
+                border: none;
+            }
+            #toast.show {
+                opacity: 1;
+            }
+            #toast.err{
+                background: var(--bad);
+                color: #fff;
+            }
+
+            @media (max-width: 820px){
+                #app{grid-template-columns: 1fr;}
+                #nav {position: fixed; left: 0;top: 0;bottom: 0;width: 220px;z-index: 40;transform: translateX(-105%);transition: transform .2s;}
+                body.navopen #nav {transform: none;box-shadow: 0 0 40px #000a;}
+                #menuBtn {display: inline-block;}
+                #view {padding: 12px;}
+                .fg{grid-template-columns: 1fr;}
+            }
+            @media print {
+                body {background: #fff;}
+                #app, #toast {display: none !important;}
+                .modal-bg{position: static; background: none; padding: 0; display: block;}
+                .modal {border: none; box-shadow: none; max-width: none; padding: 0;background: #fff;color: #111;}
+                .nprint{display: none !important;}
+                .doc {padding: 0;}
+            }
+        </style>
+    </head>
+    <body>
+<div id="app">
+    <aside id="nav"></aside>
+    <main>
+        <header id="top"></header>
+        <div id="view"></div>
+    </main>
+</div>
+<div id="modalHost"></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+
+const $ = (s,r = document) => r.querySelector(s);
+const esc = (s) => String(s == null ? "" : s).replace(
+    /[&<>"']/g,
+    (c) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[c])
+);
+const r2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+const r3 = (n) => Math.round((Number(n) + Number.EPSILON) * 1000) / 1000;
+const r4 = (n) => Math.round((Number(n) + Number.EPSILON) * 10000) / 10000;
+const today = () => {const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const addDays =  (iso, n) => { const d = new Date(iso + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10);};
+const addMonths = (iso, n) => {const d = new Date(iso.slice(0, 7) + "-01T00:00:00Z"); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 10);};
+const daysBetween = (a,b) => Math.round((new Date(b + "T00:00:00Z") - new Date(a + "T00:00:00Z"))/864e5);
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const monthLabel = (lym) =>     MONTHS[Number(lym.slice(5, 7)) - 1 ] + " " + lym.slice(0, 4);
+const fmtDate = (iso) => (iso ? iso.slice(8, 10) + " " + MONTHS[Number(iso.slice(5, 7)) - 1] + " " + iso.slice(0,4) : "");
+const abbr = (n) => (Math.abs(n) >= 1e6 ? (n/1e6).toFixed(1) + "M" : Math.abs(n) >= 1e3 ? Math.round(n/ 1e3) + "k": String(Math.round(n)));
+const num = (v) => {const n = Number(v); return Number.isFinite(n) ? n: 0; };
+
+const KEY =  "bizcore.v1";
+const blank = () => ({
+    v: 1,
+    set: {
+        company: "My Business", cur: "KES", vat: 16, allowNeg: false, payTerms: 30,
+        nssfRate: 6, nssfLel: 9000, nssfUel: 108000, shifRate: 2.75, shifMin: 300, houseRate: 1.5, relief: 2400,
+        bands: [[24000, 10],[8333, 25],[467667, 30],[300000, 32.5],[null, 35]],
+    },
+    seq: {n: 0, inv: 0, po: 0},
+    wh:[{id: "W1", name: "Main Warehouse", loc: ""}],
+    prod: [], stock: {}, moves: [], sup: [], cus: [], po: [], inv: [], exp: [], emp: [], pay: [], jr: [],
+});
+let DB = load();
+function load() {
+    try{
+        const d = JSON.parse(localStorage.getItem(KEY));
+        if (d && d.v === 1 && Array.isArray(d.jr)){
+            const b = blank(); return Object.assign(b, d, {set: Object.assign(b.set, d.set) }); 
+        }
+    }catch (e) {}
+    return blank();
+}
+function save() {try {localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) {toast("Storage is full. Export a backup!", true); } }
+const nid = (p) => p + ++DB.seq.n;
+
+function tx(fn) {
+    const snap = JSON.stringify(DB);
+    try {const r = fn(); save(); return r; } catch (e) { DB = JSON.parse(snap); throw e; }
+}
+const money = (n) => (n < 0 ? "-":"") + DB.set.cur + " " + Math.abs(r2(n)).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2});
+const qty = (n) => r3(n).toLocaleString("en-US", {maximumFractionDigits: 3 });
+
+const ACC = [
+    ["1000", "Cash on Hand", "A"],["1010","Bank Account", "A"],["1020","M-Pesa", "A"],["1100", "Accounts Receivable", "A"],["1200","Inventory","A"],
+    ["2000", "Accounts Payable", "L"],["2100", "VAT Payable", "L"],["2200","Salaries Payable","L"],["2210", "PAYE Payable", "L"],
+    ["2220", "NFSS payable", "L"],["2230", "SHIF Payable", "L"],["2240", "Housing Levy Payable", "L"],
+    ["3000", "Owner's Capital", "Q"],
+    ["4000", "Sales Revenue", "R"], ["5000", "Cost of Goods Sold", "X"],
+    ["6000", "Salaries & Wages", "X"],["6010", "Employer Statutory Costs", "X"],["6100", "Rent", "X"],["6110","Utilities","X"],
+    ["6120", "Transport & Fuel", "X"],["6130", "Marketing", "X"],["6140", "Office Supplies", "X"],["6150","Repairs & Maintenance", "X"],
+    ["6190", "Other Expenses", "X"],["6200", "Inventory Adjustments", "X"],
+];
+const ACCT = Object.fromEntries(ACC.map(([c,n, t]) => [c, {c, n, t}]));
+const TYPE_NAME = {A: "Asset", L:  "Liability", Q: "Equity", R: "Revenue", X: "Expense"};
+const EXP_CATS = {"Rent": "6100","Utilities": "6110", "Transport & Fuel": "6120", "Marketing":"6130", "Office Supplies":"6140", "Repairs & Maintenance":"6150", "Other": "6190"};
+const PAY_ACC = {cash:"1000", bank: "1010", mpesa:"1020"};
+const PAY_NAME = {cash: "Cash", bank: "Bank", mpesa: "M-Pesa"};
+
+function post(date, ref, memo, lines){
+    const L = lines.filter((l) => l[1] ||l[2]).map(([a, d, c]) => ({a, d: r2(d || 0), c: r2(c || 0) }));
+    L.forEach((l) => { if (!ACCT[l.a]) throw new Error("Unknown account " + l.a); if (l.d < 0 || l.c < 0) throw new Error("Negative journal amount");
+       if (l.d > 0 && l.c > 0)
+       throw new Error("A journal line cannot have both debit and credit"); 
+     });
+    const D = r2(L.reduce((s, l) => s + l.d, 0)), C = r2(L.reduce((s, l) => s + l.c, 0));
+    if (!D || Math.abs(D - C) > 0.005) throw new Error("Journal does not balance (" + D + " vs" + C + ")");
+    DB.jr.push({ id: nid("J"), date, ref, memo, lines: L});
+}
+const reverseRef = (ref, memo) => {
+    DB.jr.filter((j) => j.ref === ref && !j.rev).forEach((j) => {
+        j.rev = true;
+        DB.jr.push({ id: nid("j"), date: today(), ref, memo: memo || "Reversal of " + ref, rev: true, lines:j.lines.map((l) => ({a: l.a, d: l.c, c: l.d })) });
+    });
+};
+const jrIn = (from, to) => DB.jr.filter((j) => (!from || j.date >= from) && (!to || j.date <= to));
+function balances(from, to) {
+    const b = {};
+    for (const j of jrIn(from, to)) for (const l of j.lines) b[l.a] = r2((b[l.a] || 0) + l.d - l.c);
+    return b;
+}
+const natural = (code, raw) => (ACCT[code].t === "A" || ACCT[code].t === "X" ? raw : -raw);
+const accBal = (code, to) => natural(code, balances(null, to)[code] || 0);
+
+const prodById = (id) => DB.prod.find((p) => p.id === id);
+const whById = (id) => DB.wh.find((w) => w.id === id);
+const supById = (id) => DB.sup.find((s) => s.id === id);
+const cusById = (id) => DB.cus.find((c) => c.id === id);
+const sq = (p, w) => (DB.stock[p] && DB.stock[p][w]) || 0;
+const tq = (p) => Object.values(DB.stock[p] || {}).reduce((a, b) => a + b, 0);
+function mv(p, w, d, type, ref, note, date) {
+    DB.stock[p] = DB.stock[p] || {};
+    DB.stock[p][w] = r3(sq(p, w) + d);
+    DB.moves.push({ id: nid("M"), date: date || today(), p, w, q: d, type, ref: ref || "", note: note || ""});
+}
+const stockValue = () => r2(DB.prod.reduce((s, p) => s + Math.max(0, tq(p.id)) * p.cost, 0));
+
+function adjustStock(p, w, newQty, reason){
+    return tx(() => {
+        if (newQty < 0) throw new Error("Counted quantity cannot be negative");
+        const delta = r3(newQty - sq(p, w));
+        if (!delta) return;
+        const pr = prodById(p), val = r2(Math.abs(delta) * pr.cost);
+        mv(p, w, delta, "adjust","ADJ", reason);
+        post(today(), "ADJ-" + DB.seq.n, "Stock adjustment: " + pr.name, delta > 0 ? [["1200", val, 0], ["6200", 0, val]]: [["6200", val, 0],["1200", 0, val]]);
+    });
+}
+function transferStock(p, from, to, q) {
+    return tx(() => {
+        if (!prodById(p)) throw new Error("Product not found");
+
+        if (!whById(from) || !whById(to)){
+            throw new Error("Warehouse not found");
+        }
+  if (from === to) throw new Error("Choose two different warehouses");
+  if (!(q>0)) throw new Error("Enter a quantity above zero");
+  if (sq(p, from) < q) throw new Error("Only " + sq(p, from) + " in the source warehouse");
+  mv(p, from, -q, "transfer", "TRF", "To "+ whById(to).name);
+  mv(p, to, q, "transfer", "TRF", "From " + whById(from).name);
+});
+}
+
+const invPaid = (i) => r2(i.pays.reduce((s, p) => s + p.amt, 0));
+const invBal = (i) => (i.void ? 0 : r2(i.total - invPaid(i)));
+function invStatus(i) {
+    if (i.void) return "void";
+    if (invBal(i) <= 0.004) return "paid";
+    if (i.due < today()) return "overdue";
+    return invPaid(i) > 0 ? "partial" : "unpaid";
+}
+function createInvoice(d) {
+    return tx(() => {
+        if (!d.cus) throw new Error("Choose a customer");
+        if (!d.wh) throw new Error("Choose a  warehouse");
+        if (!d.lines.length) throw new Error("Add at least one product line");
+        const need = {};
+        d.lines.forEach((l) => {need[l.p] = (need[l.p] || 0) + l.q; });
+        for (const pid in need) {
+            if (!DB.set.allowNeg && sq(pid, d.wh) < need[pid] - 1e-9) throw new Error("Not enough " + prodById(pid).name + " in stock (have " + qty(sq(pid, d.wh)) + ", need" + qty(need[pid]) + ")");
+        }
+        let sub = 0, cogs = 0;
+        const lines = d.lines.map((l) => {
+            const p = prodById(l.p), amt = r2(l.q * l.r);
+            sub += amt; cogs += r2(l.q * p.cost);
+            return {p: l.p, desc: p.name, q: l.q, price: l.r, cost: p.cost, amt};
+        });
+        sub = r2(sub); cogs = r2(cogs);
+        const vat = d.vatOn ? r2(sub * DB.set.vat/100) : 0, total = r2(sub + vat);
+        const no = "INV-" + String(++DB.seq.inv).padStart(4, "0");
+        lines.forEach((l) => mv(l.p, d.wh, -l.q, "sale", no, "", d.date));
+        post(d.date, no, "Sales invoice " + no, [["1100", total, 0],["4000", 0, sub],["2100", 0, vat],["5000", cogs, 0],["1200", 0, cogs]]);
+        const inv = {id: nid("I"), no, cus: d.cus, date: d.date, due: d.due, wh: d.wh, vatOn: !!d.vatOn, vatRate: DB.set.vat, lines, sub, vat, total, cogs, pays: [], note: d.note || "",void: false};
+        DB.inv.push(inv);
+        return inv;
+    });
+}
+function invPay(id, amt, m, date){
+    return tx(() => {
+        const i = DB.inv.find((x) => x.id === id);
+        
+        if (!i) throw new Error("Invoice not found");
+        if (i.void) throw new Error("Invoice is void");
+
+        amt = r2(amt);
+
+        if (!(amt > 0)) throw new Error("Enter an amount above zero");
+        if (amt > invBal(i) + 0.005) throw new Error("Amount is more than the balance due ("+ money(invBal(i)) + ")");
+        i.pays.push({ date, amt, m });
+        post(date, i.no, "Payment for " + i.no + "(" + PAY_NAME[m] + ")",[[PAY_ACC[m], amt, 0], ["1100", 0, amt]]);
+    });
+}
+function voidInvoice(id) {
+    return tx (() => {
+        const i = DB.inv.find((x) => x.id === id);
+        if (i.void) throw new Error ("Already void");
+        if (i.pays.length) throw new Error("This invoice has payments. Void is only allowed for unpaid invoices.");
+        reverseRef(i.no, "Void of " + i.no);
+        i.lines.forEach((l) => mv(l.p, i.wh, l.q, "void", i.no, "Invoice voided"));
+        i.void = true;
+    });
+}
+
+const poTotal = (p) => r2(p.lines.reduce((s, l) => s + l.q * l.cost, 0));
+const poPaid = (p) => r2(p.pays.reduce((s, x) => s + x.amt, 0));
+const poBal = (p) => r2(p.recVal - poPaid(p));
+function poStatus(p) {
+    if (p.status === "cancelled") return "cancelled";
+    const rec = p.lines.reduce((s, l) => s + l.rec, 0);
+    if (!rec) return "ordered";
+    return p.lines.every((l) => l.rec >= l.q - 1e-9) ? "received": "partial";
+}
+function createPO(d){
+    return tx(() => {
+        if (!d.sup) throw new Error("Choose a supplier");
+        if (!d.lines.length) throw new Error("Add at least one product line");
+        const no = "PO-" + String(++DB.seq.po).padStart(4, "0");
+        const po = {id: nid("P"), no, sup: d.sup, date: d.date, exp: d.exp, wh: d.wh, lines: d.lines.map((l) => ({p: l.p, q: l.q, cost: l.r, rec: 0 })), recVal: 0, pays: [], status: "open", note: d.note || ""};
+        DB.po.push(po);
+        return po;
+    });
+}
+function receivePO(id, recv, wh, date){
+    return tx(() => {
+        const po = DB.po.find((x) => x.id === id);
+        if (po.status === "cancelled") throw new Error("This order is  cancelled");
+        if (!whById(wh)) throw new Error("Choose a warehouse");
+        let any = false, value = 0;
+        po.lines.forEach((l, i) => {
+            const q = num(recv[i]);
+            if (q <= 0) return;
+            if (q > l.q - l.rec + 1e-9) throw new Error("Cannot receive more than orderedd for " + prodById(l.p).name);
+            const p = prodById(l.p), have = Math.max(0, tq(l.p));
+            p.cost = r4((have * p.cost + q * l.cost)/ (have + q));
+            mv(l.p, wh, q, "purchase", po.no, "", date);
+            l.rec = r3(l.rec + q);
+            value += r2(q * l.cost);
+            any = true;
+        });
+        if (!any) throw new Error("Enter a quantity to receive");
+        value = r2(value);
+        po.recVal = r2(po.recVal + value);
+        post(date, po.no, "Good received " + po.no, [["1200", value, 0],["2000", 0, value]]);
+        po.status = poStatus(po);
+    });
+}
+function payPO(id, amt, m, date){
+    return tx(() => {
+        const po = DB.po.find((x) => x.id === id);
+        amt = r2(amt);
+        if (!(amt > 0)) throw new Error("Enter an amount above zero");
+        if (amt > poBal(po) + 0.005) throw new Error("Amount is more than what you owe on this order (" + money(poBal(po)) + ")");
+        po.pays.push({ date, amt, m});
+        post(date, po.no, "Supplier payment " + po.no + " (" + PAY_NAME[m] + ")",[["2000", amt, 0],[PAY_ACC[m], 0, amt]]);
+    });
+}
+function cancelPO(id) {
+    return tx(() => {
+        const po = DB.po.find((x) => x.id === id);
+        if (po.lines.some((l) => l.rec > 0)) throw new Error("Goods were already received on this order, so it cannot be cancelled.");
+        po.status = "cancelled";
+    });
+}
+
+function addExpense(d) {
+    return tx(() => {
+        d.amt = r2(d.amt);
+        if (!(d.amt > 0)) throw new Error("Enter an amount above zero");
+        if (!EXP_CATS[d.cat]) throw new Error("Choose a category");
+        const e = { id: nid("E"), date: d.date, cat: d.cat, payee: d.payee, amt: d.amt, m: d.m, note: d.note || "", void: false };
+        DB.exp.push(e);
+        post(d.date, e.id, d.cat + (d.payee ? ": " + d.payee : ""), [[EXP_CATS[d.cat], d.amt, 0], [PAY_ACC[d.m], 0, d.amt]]);
+        return e;
+    });
+}
+function voidExpense(id) {
+    return tx(() => {const e = DB.exp.find((x) => x.id === id); if (e.void) return; reverseRef(e.id, "Void of expense"); e.void = true; });
+}
+
+function payeTax(taxable) {
+    let tax = 0, left = taxable;
+    for (const [w, r] of DB.set.bands) {
+        const part = w == null? left : Math.min(left, w);
+        if (part <= 0) break;
+        tax += part * r/100; left -= part;
+    }
+    return tax;
+}
+function calcPay(e) {
+    const s = DB.set, gross = r2(e.basic + e.allow);
+    const nssf = r2(Math.min(gross, s.nssfUel) * s.nssfRate / 100);
+    const shif = r2(Math.max(s.shifMin, gross * s.shifRate / 100));
+    const house = r2(gross * s.houseRate / 100);
+    const taxable = r2(Math.max(0, gross - nssf - shif - house));
+    const paye = r2(Math.max(0, payeTax(taxable) - s.relief));
+    return { emp: e.id, name: e.name, gross, nssf, shif, house, taxable,paye, net: r2(gross - paye - nssf - shif - house), erNssf: nssf, erHouse: house };
+}
+function runPayroll(month) {
+    return tx(() => {
+        if (!/^\d{4}-\d{2}$/.test(month)) throw new Error("Choose a month");
+        if (DB.pay.some((r) => r.month === month)) throw new Error("Payroll for " + monthLabel(month) + " has already been run.");
+        const emps = DB.emp.filter((e) => e.active !== false && (!e.start || e.start.slice(0, 7) <= month));
+        if (!emps.length) throw new Error("No active employees to pay");
+        const rows = emps.map(calcPay);
+        const T = (k) => r2(rows.reduce((s, r) => s + r[k], 0));
+        const tot = {gross: T("gross"), nssf: T("nssf"), shif: T("shif"), house: T("house"), paye: T("paye"), net: T("net"), erNssf: T("erNssf"), erHouse: T("erHouse") };
+        const date = (month === today().slice(0, 7) ? today() : addDays(addMonths(month + "-01", 1), -1));
+        const id = nid("R");
+        post (date, id, "Payroll " + monthLabel(month), [
+            ["6000", tot.gross, 0], ["6010", tot.erNssf + tot.erHouse, 0],
+            ["2200", 0, tot.net], ["2210", 0, tot.paye], ["2220", 0,tot.nssf + tot.erNssf], ["2230", 0, tot.shif], ["2240", 0, tot.house + tot.erHouse],
+        ]);
+        const run = { id, month, date, rows, tot, paid: false, remitted: false };
+        DB.pay.push(run);
+        return run;
+    });
+}
+function payRunSalaries(id, m, date){
+    return tx(() => {
+        const r = DB.pay.find((x) => x.id === id);
+        if (r.paid) throw new Error ("Salaries already paid");
+        post(date, r.id, "Salaries paid " + monthLabel(r.month), [["2200", r.tot.net, 0], [PAY_ACC[m], 0, r.tot.net]]);
+        r.paid = true;
+    });
+}
+function remitRun(id, m, date) {
+    return tx(() => {
+        const r = DB.pay.find((x) => x.id === id), t = r.tot;
+        if (r.remitted) throw new Error("Alread remitted");
+        post(date, r.id, "statutory remittance " + monthLabel(r.month), [
+            ["2210", t.paye, 0], ["2220", t.nssf + t.erNssf, 0], ["2230", t.shif, 0], ["2240", t.house  + t.erHouse, 0],
+            [PAY_ACC[m], 0, t.paye + t.nssf + t.erNssf + t.shif + t.house + t.erHouse],
+        ]);
+        r.remitted = true;
+    });
+}
+
+function plReport(from, to){
+    const b = balances( from, to), pick = (t) => ACC.filter(([c,, ty]) => ty === t && Math.abs(b[c] || 0) > 0.004).map(([c, n]) =>({c, n, amt: r2(natural(c, b[c])) }));
+    const assets = pick("A"), liab = pick("L"), cap = pick("Q");
+    const retained = r2(-ACC.filter(([,, t]) => t === "R" || t === "X").reduce((s, [c]) => s + (b[c] || 0), 0));
+    const S = (a) => r2(a.reduce((s, x) => s + x.amt, 0));
+    return {assets, liab, cap, retained, ta: S(assets), tl: S(liab), te: r2(S(cap) + retained) };
+}
+function monthSeries(n){
+    const out = [], base = today().slice(0, 7) + "-01";
+    for (let i = n - 1; i >= 0; i--){
+        const f = addMonths(base, -i), t = addDays(addMonths(f, 1),-1), p = plReport(f, t);
+        out.push({ ym: f.slice(0, 7), rev: p.rev, cost: r2(p.cogs + p.opex), net: p.net });
+    }
+    return out;
+}
+function productSales(from, to) {
+    const m = {};
+    DB.inv.filter((i) => !i.void && (!from || i.date >= from) && (!to || i.date <= to)).forEach((i) => i.lines.forEach((l) => {
+        const x = m[l.p] || (m[l.p] = {p: l.p, q: 0, rev: 0, cost: 0});
+        x.q += l.q; x.rev += l.amt; x.cost += r2(l.q * l.cost);
+    }));
+    return Object.values(m).map((x) => ({...x, rev: r2(x.rev), cost: r2(x.cost), profit: r2(x.rev - x.cost) })).sort((a, b) => b.rev - a.rev);
+}
+const lowStock = () => DB.prod.filter((p) => p.active !== false && p.reorder > 0 && tq(p.id) <= p.reorder);
+const overdueInv = () => DB.inv.filter((i) => invStatus(i) === "overdue");
+
+const ui = {
+    view: "dashboard", tab: {}, q: "", rep: {type: "pl", from: today().slice(0, 7) + "-01", to: today() }, expFilter: "all"
+};
+let toastT;
+function toast(m, err){
+    const e = $("#toast");
+    e.textContent = m; e.className = "show" + (err ? " err":"");
+    clearTimeout(toastT); toastT = setTimeout(() => (e.className = ""), err ? 4200 : 2200);
+}
+const g = (fd, k) => String(fd.get(k) == null ? "" : fd.get(k)).trim();
+const gn = (fd, k) => num(fd.get(k));
+const tabOf = (v, def) => ui.tab[v] || def;
+
+function F(label, name, val, o = {}){
+    val = val == null ? "" : val;
+    let inp;
+    if (o.type === "select") inp = `<select name= "${name}" ${o.req ? "required":""}>${o.opts.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(val) ? "selected":""}>${esc(l)}</option>`).join("")}</select>`;
+    else if (o.type === "textarea") inp = `<textarea name="${name}" rows="2">${esc(val)}</textarea>`;
+    else inp = `<input name="${name}" type="${o.type || "text"}" value="${esc(val)}"${o.type === "number" ? `step="${o.step || "any"}"`: ""}${o.min != null ? `min="${o.min}"`:""}${o.req ? "required": ""} ${o.ph ? `placeholder="${esc(o.ph)}"`: ""} ${o.id ? `id="${o.id}"`: ""}>`;
+    return `<div class="${o.full ? "full": ""}"><label>${label}</label>${inp}</div>`;
+}
+const opts = (arr, fn) => arr.map((x) => fn(x));
+const payOpts = Object.entries(PAY_NAME);
+
+function openModal(html, wide){
+    $("#modalHost").innerHTML = `<div class="modal-bg"><div class="modal ${wide ? "wide" : ""}">${html}</div></div>`;
+    const f = $("#modalHost input:not([type=hidden]), #modalHost select");
+    if (f && !f.value) f.focus();
+}
+function closeModal() { $("#modalHost").innerHTML = ""; }
+function formModal(title, body, onOk, okLabel, wide) {
+    openModal(`<form id="mf" autocomplete="off"><h3>${title}</h3>${body}<div class="mfoot"><button type="button" data-a="close">Cancel</button><button class="pri">${okLabel || "Save"}</button></div></form>`, wide);
+    $("#mf").onsubmit = (e) => {
+        e.preventDefault();
+        try {if (onOk(new FormData(e.target)) !== false) {closeModal(); render(); } } catch (err) { toast(err.message, true);}
+    };
+}
+const tbl = (heads, rows, empty) => rows.length
+? `<div class="tw"><table><thead><tr>${heads.map((h) => `<th class="${h[1] || ""}">${h[0]}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`
+: `<div class="empty">${empty || "Nothing her yet."}</div>`;
+const tr = (cells, cls) =>
+    `<tr ${cls ? `class="${esc(cls)}"` : ""}>${cells.map((c) =>
+        Array.isArray(c)
+            ? `<td class="${esc(c[1])}">${c[0]}</td>`
+            : `<td>${c}</td>`
+    ).join("")}</tr>`;
+const badge = (s) => `<span class="b ${s}">${s}</span>`;
+const btn = (label, act, id, cls) =>`<button class="sm ${cls || ""}" data-a="${act}" ${id != null ? `data-id="${esc(id)}"`: ""}>${label}</button>`;
+const searchBox = () => `<input class="search" data-q placeholder="Search..." value="${esc(ui.q)}">`;
+const matches = (q, ...fields) => !q || fields.some((f) => String(f || "").toLocaleLowerCase().includes(q.toLocaleLowerCase()));
+const tabsBar = (view, list, def) => {
+    const cur = tabOf(view, def);
+    return `<div class="tabs">${list.map(([k, l]) => `<button class="${cur === k ? "on" : ""}" data-a="tab" data-id="${view}:${k}">${l}</button>`).join("")}</div>`;
+};
+function csvDownload(name, head, rows) {
+    const q = (v) => '"' + String(v == null ? "" : v).replace(/"/g,'""') + '"';
+    const blob = new Blob(["\ufeff" + [head, ...rows].map((r) => r.map(q).join(",")).join("\r\n")], {type: "text/csv"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name + ".csv"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+function barChart(labels, series) {
+    const W = 560, H = 230, L = 44, B = 26, T = 10, plotW = W - L - 8, plotH = H - B - T;
+    const max = Math.max(1, ...series.flatMap((s) => s.vals)), step = plotW / labels.length, bw = Math.min(26, (step - 10) / series.length);
+    let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Bar chart">`;
+        for (let i = 0; i <= 4; i++){
+        const y = T + plotH - (plotH * i)/4;
+        s += `<line x1="${L}" x2="${W - 8}" y1="${y}" y2="${y}" stroke="#2a3a55"/><text x="${L - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="#8b9ab5">${abbr((max * i)/4)}</text>`;
+        }
+        labels.forEach((lb, i) => {
+            const cx = L + step * i + step / 2;
+            series.forEach((se, k) => {
+                const h = (Math.max(0, se.vals[i])/ max) * plotH, x = cx - (bw * series.length) / 2 + k * bw;
+                s += `<rect x="${x}" y="${T + plotH - h}" width="${bw - 2}" height="${h}" rx="3" fill="${se.color}"><title>${esc(se.name)} ${esc(money(se.vals[i]))}</title></rect>`;
+            });
+            s += `<text x="${cx}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#8b9ab5">${esc(lb)}</text>`;
+        })
+        s += "</svg><div class='note'>" + series.map((x) => `<span style="color:${x.color}">⏹️</span>${esc(x.name)}`).join("&nbsp;") + "</div>";
+        return s;
+}
+const PALETTE = ["#38bdf8", "#4ade80", "#fbbf24", "#f87171", "#a78bfa", "#fb923c", "#2dd4bf", "#f472b6"];
+function donut(items) {
+    const tot = items.reduce((s, x) => s + x.val, 0);
+    if (tot <= 0) return '<div class="empty"> No data yet.</div>';
+    const C = 2 * Math.PI * 40;
+    let off = 0, s = '<div style="display:flex; gap: 14px; align-items: center; flex-wrap: wrap"><svg viewBox="0 0 100 100" width="150" height="150" style="transform:rotate(-90deg)" role="img" aria-label="Donut chart">';
+    items.forEach((x, i) => {
+        const len = (x.val / tot) * C;
+        s += `<circle cx="50" cy="50" r="40" fill="none" stroke="${PALETTE[i % 8]}" stroke-width="16" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}"><title>${esc(x.label)}: ${esc(money(x.val))}</title></circle>`;
+        off += len;
+    });
+    s += '</svg><div style="font-size:.82rem;line-height:1.7">' + items.map((x,i) => `<div><span style="color:${PALETTE[i % 8]}">⏹️</span> ${esc(x.label)}<span class="mut">${Math.round((x.val/tot) * 100)}%</span></div>`).join("") + "</div></div>";
+    return s;
+}
+
+function vDashboard() {
+    if (!DB.prod.length && !DB.inv.length && !DB.emp.length){
+        return `<h2> Welcome to BizCore 👋🏿</h2><p class="mut">One place for stock, buying, selling, books and payroll.</p>
+        <div class="card"><h3>Quick start</h3>
+        <ol style="line-height:1.9"><li><b>Settings</b>: enter your business name, currency and VAT rate.</li>
+        <li><b>Inventory</b>: add warehouses and products (you can enter opening stock).</li>
+        <li><b>Accounting</b>: record the owner's capital so your bank or cash balance is correct.</li>
+        <li><b>Purchasing</b> and <b>Sales</b>: raise purchase orders, receive goods, invoice customers.</li>
+        <li><b>Payroll</b>: add employees and run the monthly payroll.</li></ol>
+        <p>Want to explore first? <button class="pri" data-a="demo">Load demodata</button> <span  class="mut">(you can reset it any time in Settings)</span></p></div>`;
+    }
+    const t = today(), m1 = t.slice(0, 7) + "-01", pl = plReport(m1, t), ser = monthSeries(6);
+    const cash = r2(accBal("1000") + accBal("1010") + accBal("1020")), ar = accBal("1100"), ap = accBal("2000");
+    const od = overdueInv(), odAmt = r2(od.reduce((s, i) => s + invBal(i), 0)), ls = lowStock();
+    const gm = pl.rev ? Math.round((pl.gross / pl.rev) * 100) : 0;
+    const since = addDays(t, -90), pl90 = plReport(since, t);
+    const top = productSales(since, t).slice(0, 5);
+    const pend = DB.emp.some((e) => e.active !== false) && !DB.pay.some((r) =>r.month === t.slice(0,7));
+    const k = (l, v, sub, cls) => `<div class="kpi"><small>${l}</small><b class="${cls || ""}">${v}</b>${sub ? `<div class="sub">${sub}</div>`: ""}</div>`;
+    return `<h2>Dashboard</h2><div class="mut" style="margin-bottom:12px">${esc(monthLabel(t.slice(0, 7)))} so far, plus overall position</div>
+    <div class="kpis">
+        ${k("Revenue (this month)", money(pl.rev), pl.rev ? "Gross margin " + gm + "%": "")}
+        ${k("Net profit (this month)", money(pl.net), "After cost of goods and expenses", pl.net < 0 ? "bad" : "ok")}
+        ${k("Cash, back & M-Pesa", money(cash), "", cash < 0 ? "bad": "")}
+        ${k("Customers owe you", money(ar), od.length ? `<span class="bad">${money(odAmt)} overdue (${od.length})</span>`: "Nothing overdue")}
+        ${k("You owe suppliers", money(ap))}
+        ${k("Stock value", money(stockValue()), ls.length ? `<span class="warn">${ls.length} item${ls.length > 1 ? "s" : ""} to recorder</span>`: "All stock levels healthy")}
+        </div>
+        </div>`;
+}
+
+function vInventory(){
+    const tab = tabOf("inventory", "products");
+    let body ="";
+    if (tab === "products"){
+        const rows = DB.prod.filter((p) => p.active !== false && matches(ui.q, p.sku, p.name, p.cat)).map((p) => {
+            const t = tq(p.id), low = p.reorder > 0 && t <= p.reorder, split = DB.wh.map((w) => w.name + ": " + qty(sq(p.id, w.id))).join(" | ");
+            const mg = p.price ? Math.round(((p.price - p.cost)/p.price) * 100) : 0;
+            return tr([esc(p.sku), esc(p.name), esc(p.cat), esc(p.unit), [money(p.cost), "num"],[money(p.price), "num"], [mg + "%", "num mut"],
+         [`<span title="${esc(split)}" class="${t <= 0 ? "bad" : low ? "warn" : ""}">${qty(t)}</span>`,"num"],[qty(p.reorder), "num mut"],
+            `<div class="acts">${btn("Edit", "prodEdit", p.id)}${btn("Count", "stockAdj", p.id)}${DB.wh.length > 1 ? btn("move", "stockTrf", p.id):  ""}${btn("X","prodDel", p.id, "dng")}</div>`]);
+        });
+        body = `<div class="bar">${searchBox()}<span class= "sp"></span><button data-a="csvProd">Export CVS</button><button class="pri" data-a="prodNew">+ Product</button></div>` +
+        tbl([["SKU"],["Product"],["Category"],["Unit"],["Avg cost", "num"],["Price","num"],["Margin","num"],["In stock","num"],["Reorder at","num"],[""]], rows, "No products yet. Click + Product.") +
+        `<div class="note">Hover a stock number to see it per warehouse. Cost is a weighted average, updated whenever goods are received.</div>`;
+    }else if (tab === "wh"){
+        const rows =DB.wh.map((w) => {
+            let items = 0, units =0, val = 0;
+            DB.prod.forEach((p) => {const q=sq (p.id, w.id); if(q>0){items++; units +=q; val +=q * p.cost;}});
+            return tr([esc(w.name), esc(w.loc), [items, "num"], [qty(units), "num"],[money(val), "num"], btn("Edit", "whEdit", w.id)]);
+        });
+        body=`<div class="bar"><span class="sp"></span><button class="pri" data-a="whNew">+ Warehouse</button></div>`+tbl([["Warehouse"],["Location"], ["Products","num"],["Units","num"],["Value","num"],[""]],rows);
+        }else if(tab==="moves"){
+            const rows = DB.moves.slice().reverse().filter((m) => matches(ui.q,(prodById(m.p) || {}).name, m.ref, m.type)).slice(0, 200).map((m) =>
+            tr([fmtDate(m.date), esc((prodById(m.p) || {}).name), esc((whById(m.w) || {}).name), [`<span class="${m.q < 0 ? "bad":"ok"}">${m.q > 0 ? "+" : ""}${qty(m.q)}</span>`, "num"], esc(m.ref), `<span class="mut">${esc(m.note)}</span>`]));
+            body = `<div class="bar">${searchBox()}</div>` + tbl([["Date"],["Product"],["Warehouse"],["Qty","num"],["Type"],["Ref"],["Note"]], rows, "No stock movements yet.") + `<div class="note">Showing the latest 200 movements.</div>`;
+        }else{
+            let tot = 0;
+            const rows = DB.prod.filter((p) => tq(p.id) !== 0 && matches(ui.q, p.name, p.sku)).map((p) => {const v = r2(Math.max(0, tq(p.id)) * p.cost); tot += v; return tr([esc(p.sku),esc(p.name), [qty(tq(p.id)), "num",],[money(p.cost), "num"],[money(v), "num"]]); });
+            rows.push(tr(["","<b>Total stock value</b>","","",[money(r2(tot)), "num"]], "tot"));
+            body = `<div class="bar">${searchBox()}<span class="sp"></span class="mut">Ledger inventory account: <b>${money(accBal("1200"))}</b></span></div>`+ tbl([["SKU"],["Product"],["Qty", "num"],["Avg cost", "num"],["Value","num"]], rows);
+    }
+    return `<h2>Inventory & warehouses</h2>${tabsBar("inventory",[["products","Products"],["wh","Warehouses"],["moves","Stock movements"],["val", "Valuation"]], "products")}${body}`;
+}
+
+function vPurchasing() {
+    const tab = tabOf("purchasing","orders");
+    let body = "";
+    if (tab === "orders") {
+        const rows = DB.po.slice().reverse().filter((p) => matches(ui.q, p.no, (supById(p.sup) || {}).name)).map((p) => {
+            const st = poStatus(p), open = st !=="cancelled";
+            return tr([`<b>${esc(p.no)}</b>`, fmtDate(p.date), esc((supById(p.sup) || {}).name), badge(st), [money(poTotal(p)), "num"],[money(p.recVal), "num"],[money(poPaid(p)), "num"], [money(poBal(p)), "num " + (poBal(p) > 0 ? "warn" : "")],
+            `<div class="acts">${btn("View","poView", p.id)}${open && st !== "received" ? btn("Receive", "poRecv", p.id, "pri") : ""}${poBal(p) > 0.004 ? btn("Pay", "poPay", p.id) : ""}${st === "ordered" ? btn("Cancel", "poCancel", p.id, "dng") : ""}</div>`
+        ]);
+        });
+        body = `<div class="bar">${searchBox()}<span class="sp"></span><button class="pri" data-a="poNew">+ Purchase order</button></div>` +
+        tbl([["PO"], ["Date"], ["Supplier"], ["Status"], ["Ordered", "num"], ["Received", "num"], ["Paid", "num"], ["You owe", "num"], [""]], rows, "No purchase orders yet.") +
+        `<div class="note">Stock and the amount you owe only change when goods are <b>received</b>.</div>`;
+    }else {
+        const rows = DB.sup.filter((s) => matches(ui.q, s.name, s.phone, s.email)).map((s) => {
+            const owed = r2(DB.po.filter((p) => p.sup === s.id).reduce((a, p) => a + poBal(p), 0)), bought = r2(DB.po.filter((p) => p.sup === s.id).reduce((a,p) => a + p.recVal, 0));
+            return tr([`<b>${esc(s.name)}</b>`, esc(s.contact), esc(s.phone), esc(s.email), [money(bought), "num"],[money(owed), "num " + (owed > 0 ? "warn" : "")], `<div class="acts">${btn("Edit","supEdit", s.id)}${btn("X","supDel", s.id, "dng")}</div>`]);
+        });
+        body = `<div class="bar">${searchBox()}<span class="sp"></span><button class="pri" data-a="supNew">+ Supplier</button></div>` + tbl([["Supplier"], ["Contact"],["Phone"],["Email"],["Total bought", "num"], ["You owe", "num"], [""]], rows, "No suppliers yet.");
+    }
+    return `<h2>Purchasing & suppliers</h2>${tabsBar("purchasing", [["orders"], ["sup", "Suppliers"]], "orders")}${body}`;
+}
+
+function vSales() {
+    const tab = tabOf("sales", "inv");
+    let body = "";
+    if (tab === "inv") {
+        const rows = DB.inv.slice().reverse().filter((i) => matches(ui.q, i.no, (cusById(i.cus) || {}).name)).map((i) => {
+            const st = invStatus(i);
+            return tr([`<b>${esc(i.no)}</b>`, fmtDate(i.date), esc((cusById(i.cus) || {}).name), fmtDate(i.due), [money(i.total), "num"], [money(invPaid(i)), "num"],[money(invBal(i)), "num " + (st === "overdue" ? "bad" : "")], badge(st),
+            `<div class="acts">${btn("View / Print", "inView", i.id)}${!i.void && invBal(i) > 0.004 ? btn("Payment", "invPay", i.id, "pri") : ""}${!i.void && !i.pays.length ? btn("Void", "invVoid", i.id, "dng") : ""}</div>`
+        ]);
+        });
+        body = `<div class="bar">${searchBox()}<span class="sp"></span><button data-a="csvInv">Export CSV</button><button class="pri" data-a="invNew">+ Invoice</button></div>`+
+        tbl([["Invoice"], ["Date"], ["Customer"], ["Due"], ["Total","num"],["Paid","num"],["Balance","num"],["Status"],[""]], rows, "No invoices yet. Click + Invoice.");
+    }else {
+        const rows = DB.cus.filter((c) => matches(ui.q, c.name, c.phone, c.email)).map((c) =>{
+            const mine = DB.inv.filter((i) => i.cus === c.id && !i.void), billed = r2(mine.reduce((s, i) => s + i.total, 0)), owe = r2(mine.reduce((s, i) => s + invBal(i), 0));
+            return tr([`<b>${esc(c.name)}</b>`, esc(c.phone), esc(c.email), [c.terms + " days", "num"], [money(billed), "num"],[money(owe), "num" + (owe > 0 ? "warn" : "")], `<div class="acts">${btn("Edit", "cusEdit", c.id)}${btn("X", "cusDel", c.id, "dng")}</div>`]);
+        });
+        body = `<div class="bar">${searchBox()}<span class="sp"></span><button class="pri" data-a="cusNew">+ Customer</button></div>` + tbl([["Customer"], ["Phone"], ["Email"],["Terms", "num"], ["Total billed", "num"], ["Owes you", "num"],[""]], rows, "No customers yet.");
+    }
+    return `<h2> Sales & invoices</h2>${tabsBar("sales", [["inv", "Invoices"], ["cus", "Customers"]], "inv")}${body}`;
+}
+
+function vExpenses() {
+    const all = DB.exp.filter((e) => !e.void), cat = ui.expFilter;
+    const list = DB.exp.slice().reverse().filter((e) => (cat === "all" || e.cat === cat) && matches(ui.q, e.payee, e.note, e.cat));
+    const total = r2(list.filter((e) => !e.void).reduce((s, e) => s + e.amt, 0));
+    const rows = list.map((e) => tr([fmtDate(e.date), esc(e.cat), esc(e.payee), `<span class="mut">${esc(e.note)}</span>`, esc(PAY_NAME[e.m]), [`<span ${e.void ? 'style="text-decoration:line-through" class="mut"': ""}>${money(e.amt)}</span>`, "num"], e.void ? badge("void") : btn("Void","espVoid",e.id, "dng")]));
+    rows.push(tr(["","<b>Total shown</b>","","","", [money(total), "num"], ""], "tot"));
+    const byCat = {}; all.filter((e) => e.date >= today().slice(0, 7) + "-01").forEach((e) => { byCat[e.cat] = (byCat[e.cat] || 0) + e.amt; });
+    return `<h2>Expenses</h2>
+    <div class="cols"><div class="card"><h3> This month by category</h3>${donut(Object.entries(byCat).map(([label, val]) => ({label, val: r2(val) })))}</div></div>
+    <div class="bar">${searchBox()}<select data-exp style="max-width:200px"><option value="all">All categories</option>${Object.keys(EXP_CATS).map((c) => `<option ${cat === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select><span class="sp"></span><button class="pri" data-a="expNew">+ Expense</button></div>` +
+    tbl([["Date"], ["Category"],["paid to"],["Note"], ["Paid from"], ["Amount", "num"]], rows.length > 1 ? rows:[], "No expenses recorded yet.") +
+    `<div class="note">Staff salaries are handled in Payroll. Stock purchases are handled in Purchasing.</div>`;
+}
+
+function vAccounting() {
+    const tab = tabOf("accounting", "journal");
+    let body = "";
+    if (tab === "journal"){
+        const rows = DB.jr.slice().reverse().filter((j) => matches(ui.q, j.ref, j.memo)).slice(0, 150).map((j) => tr([fmtDate(j.date), `<b>${esc(j.ref)}</b>`, esc(j.memo) + (j.rev ? ' <span class="b void">reversal</span>' : ""),
+            j.lines.map((l) => `<div class="mut" style="font-size:.8rem">${l.d ? "Dr" : "&nbsp;&nbsp;Cr"} ${esc(l.a)} ${esc(ACCT[l.a].n)}</div>`).join(""),
+            [j.lines.map((l) => `<div style="font-size:.8rem">${money(l.d || l.c)}</div>`).join(""), "num"]
+        ]));
+        body = `<div class="bar">${searchBox()}<span class="sp"></span><button data-a="csvJr">Export CSV</button><button data-a="capital">+ Owner capital</button><button class="pri" data-a="jeNew">+ Manual journal</button></div>` +
+        tbl([["Date"],["Ref"],["Description"],["Accounts"],["Amount","num"]], rows, "No transactions yet.") + `<div class="note">Every invoice, bill, payment, expense and payroll posts here automatically (double-entry). Showing the latest 150 entries.</div>`;
+    }else{
+        const b = balances();
+        const rows = ACC.map(([c, n, t]) => tr([c, esc(n), TYPE_NAME[t], [money(natural(c, b[c] || 0)), "num"]]));
+        body = tbl([["Code"],["Account"],["Type"],["Balance","num"]], rows) + `<div class="note">Revenue and expense accounts show their totals since you started. Balances roll into Retained Earnings on the Balance Sheet.</div>`;
+    }
+    return `<h2>Accounting</h2>${tabsBar("accounting", [["journal","General journal"], ["chart","Chart of accounts"]], "journal")}${body}`;
+}
+
+function vPayroll() {
+    const tab = tabOf("payroll","emps");
+    let body = "";
+    if (tab === "emps") {
+        const act = DB.emp.filter((e) => e.active !== false);
+        const rows = DB.emp.filter((e) => matches(ui.q, e.name, e.pos, e.dept, e.idNo)).map((e) => {
+            const c = calcPay(e);
+            return tr([`<b>${esc(e.name)}</b>${e.active === false ? '<span class="b void">left</span>' : ""}`, esc(e.pos), esc(e.dept), fmtDate(e.start),[money(c.gross), "num"],[money(c.paye), "num"], [money(c.net), "num ok"],
+            `<div class="acts">${btn("Edit","empEdit", e.id)}${btn(e.active === false ? "Reinstate" : "Mark left", "empToggle", e.id)}</div>`
+        ]);
+        });
+        body = `<div class="bar">${searchBox()}<span class="sp"></span><button data-a="csvEmp">Export CSV</button><button data-a="empNew">+ Employee</button><button class="pri" data-a="payNew">Run payroll</button></div>` +
+            tbl([["Employee"],["Position"],["Department"],["Start"],["Gross", "num"],["PAYE","num"],["Net pay", "num"], [""]], rows, 'No employees yet. Click "+ Employee".') +
+            `<div class="note">. ${act.length} active.employees. Monthly gross payroll: $(money(act.reduce((s, e) => s + e.basic + e.allow, 0)))}gures use the statutory rates in Settings.</div>`;
+}else {
+    const rows = DB.pay.slice().reverse().map((r) => tr([`<b>${esc(monthLabel(r.month))}</b>`, [r.rows.length, "num"], [money(r.tot.paye), "num"], [money(r.tot.nssf + r.tot.shif + r.tot.house), "num"], [money(r.tot.net), "num"],
+    [money(r2(r.tot.gross + r.tot.erNssf + r.tot.erHouse)), "num"], badge(r.paid ? "paid" : "unpaid") + " " + badge(r.remitted ? "posted" : "ordered").replace(">posted<", ">remitted<").replace(">ordered<",">not remitted<"),
+    `<div class="acts">${btn("Payslips", "payView", r.id)}${!r.paid ? btn("Pay salaries", "payPaid", r.id, "pri") : ""}${!r.remitted ? btn("Remit statutory","payRemit", r.id) : ""}</div>`
+]));
+body = `<div class="bar"><span class="sp"></span><button class="pri" data-a="payNew">Run payroll</button></div>` +
+tbl([["Month"],["Staff","num"],["Gross", "num"],["PAYE", "num"],["NSSF/SHIF/AHL (employee)","num"],["Net pay","num"],["Total employercost", "num"],["Status"],[""]], rows, "No payroll has been run yet,");
+}
+return `<h2>Employees & payroll</h2>${tabsBar("payroll", [["emps", "Employees"],["runs","Payroll runs"]], "emps")}${body}`;
+}
+
+const REPORTS = [["pl","Profit & Loss"],["bs", "Balance Sheet"], ["tb","Trial Balance"],["sales", "Sales by product"],["cust","Sales by customer"],["ar", "Receivables aging"],["ap", "Payables (what you owe)"], ["stock", "Stock valuation"],["pay","Payroll & statutory"],["exp","Expenses by category"]];
+function repHtml(R) {
+    const { from, to } = R, sec = (t) => `<h3>${t}</h3>`, row = (a, b, cls) => tr([a, [b, "num"]], cls);
+    switch(R.type) {
+        case "pl": {
+            const p = plReport(from, to);
+            return sec("Profit & Loss: " + fmtDate(from) + " to " + tbl([["item"],["Amount","num"]],[
+                row("Sales revenue", money(p.rev)), row("Cost of goods sold", money(-p.cogs)), row("<b>Gross profit</b>","<b>"+ money(p.gross) + "</b>", "tot"),
+                ...p.ex.map((x) => row("&nbs;&bsp;" + esc(x.n), money(-x.amt))), row("Total operating expenses", money(-p.opex)),
+                row("<b>Net profit</b>",`<b class="${p.net < 0 ? "bad" : "ok"}">${money(p.net)}</b>`,"tot")
+            ]));
+        }
+        case "bs": {
+            const b = bsReport(to), li = (a) => a.map((x) => row(esc(x.c + " " + x.n), money(x.amt)));
+            return sec("Balance Sheet as at " + fmtDate(to)) + tbl([["Item"],["Amount", "num"]],[
+                row("<b>ASSETS</b>",""), ...li(b.assets), row("<b>Total assests</b>","<b>" + money(b.ta) + "</b>", "tot"),
+                row("<b>LIABILITIES</b>",""), ...li(b.liab), row("<b>Total liabilities</b>", "<b>" + money(b.tl) + "</b>","tot"),
+                row("<b>EQUITY</b>",""), ...li(b.cap), row("Retained earnings (profit to date)", money(b.retained)), row("<b>Total equity</b>","<b>" + money(b.te) + "</b>","tot"),
+                row("<b>Liabilities + equity</b>",`<b class="${Math.abs(b.ta - b.tl - b.te) < 0.01 ? "ok" : "bad"}">${money(r2(b.tl + b.te))}</b>`, "tot")
+            ]) +
+            `<div class="note">${Math.abs(b.ta - b.tl - b.te) < 0.01 ? "✔️ The balance sheet balances." : "❗Out of balance!"}</div>`;
+        }
+        case "tb": {
+            const b = balances(null, to); let D = 0, C = 0;
+            const rows = ACC.filter(([c]) => Math.abs(b[c] || 0) > 0.004).map(([c, n]) => { const v = b[c]; v > 0 ? (D += v) : (C -= v); return tr([c, esc(n), [v > 0 ? money(v) : "", "num"],[v < 0 ? money(-v): "", "num"]]); });
+            rows.push(tr(["", "<b>Totals</b>", [money(r2(D)), "num"],[money(r2(C)), "num"]],"tot"));
+            return sec("Trial Balance as at " + fmtDate(to)) + tbl([["Code"],["Account"],["Debit","num"],["Credit","num"]], rows) + `<div class="note">${Math.abs(D - C) < 0.01 ? "✔️ Debits equal credits.":"❗Debits and credits differ!"}</div>`;
+        }
+        case "sales":{
+            const s = productSales(from, to), T = (k) => r2(s.reduce((a,x) => a + x[k], 0));
+            const rows = s.map((x) => tr([esc(prodById(x.p).name), [qty(x.q), "num"], [money(x.rev), "num"],[money(x.cost), "num"],[money(x.profit), "num"],[(x.rev ? Math.round((x.profit/x.rev) * 100) : 0) + "%", "num"]]));
+            rows.push(tr(["<b>Total</b>","", [money(T("rev")), "num"],[money(T("cost")), "num"], [money(T("profit")), "num"],""], "tot"));
+            return sec("Sales by product: " + fmtDate(from) + " to " + fmtDate(to)) + tbl([["Product"],["Units","num"],["Revenue","num"],["Cost","num"],["Margin", "num"]], rows, "No sales in this period.");
+        }
+        case "cust": {
+            const m ={};
+            DB.inv.filter((i) => !i.void && i.date >= from && i.date <= to).forEach((i) => {const x= m[i.cus] || (m[i.cus] = { n: 0, t: 0, o: 0 }); x.n++; x.t += i.total; x.o += invBal(i); });
+            const rows = Object.entries(m).sort((a, b) => b[1].t - a[1].t).map(([id, x]) => tr([esc((cusById(id) || {}).name), [x.n, "num"],[money(x.t), "num"],[money(x.o), "num"]]));
+            return sec("Sales by customer: " + fmtDate(from) + " to " + fmtDate(to)) + tbl([["Customer"],["Invoices","num"],["Billed (inl. VAT)", "num"],["Still owed","num"]], rows, "No sales in this period.");
+        }
+        case "ar":{
+            const t = today(), bk = {cur:0, d30: 0, d60: 0, d90: 0,old:0 }, rows = [];
+            DB.inv.filter((i) => invBal(i) > 0.004).sort((a, b) => a.due.localeCompare(b.due)).forEach((i) => {
+                const late = daysBetween(i.due, t), b = invBal(i), k = late <= 0 ? "cur" : late <= 60 ? "d60" : late <= 90 ? "d90" : "old";
+                bk[k] += b; rows.push(tr([esc(i.no), esc ((cusById(i.cus) || {}).name), fmtDate(i.due), [late > 0 ? late + "d" : "_","num"],[money(b), "num"]]));
+            });
+            return sec("Receivable aging as at " + fmtDate(t)) + `<div class="kpis">${[["Not yet due", bk.cur], ["1-30 days late", bk.d30],["31-60", bk.d60],["61-90", bk.d90],["Over 90", bk.old]].map(([l, v]) => `<div class="kpi"><small>${l}</small><b>${money(v)}</b></div>`).join("")}</div>`+
+            tbl([["Invoice"],["Customer"],["Due"],["Days late","num"],["Balance","num"]], rows, "Nobody owes you anything. 🎉");
+        }
+        case "ap":{
+            const rows = DB.po.filter((p) => poBal(p) > 0.004).map((p) => tr([esc(p.no), esc((supById(p.sup) || {}).name),fmtDate(p.date), [money(p.recVal), "num"], [money(poPaid(p)), "num"],[money(poBal(p)), "num"]]));
+            return sec("Payables: money you owe suppliers") + tbl([["Order"],["Supplier"],["Date"],["Received value", "num"],["You owe","num"]], rows, "You do not owe any supplier.");
+        }
+        case "stock": {
+            let tot = 0;
+            const rows = DB.prod.filter((p) => tq(p.id) > 0).map((p) => { const v = r2(tq(p.id) * p.cost); tot += v; return tr([esc(p.name),[qty(tq(p.id)), "num"],[money(p.cost), "num"],[money(v), "num"],[money(r2(tq(p.id) * p.price), "num"), "num"]]); });
+            rows.push(tr(["<b>Total</b>","","",[money(r2(tot)), "num"], ""], "tot"));
+            return sec("Stock valuation") + tbl([["Product"],["Qty","num"],["Avg cost", "num"],["Value at cost", "num"],["Value at price","num"]], rows, "No stock on hand.");
+        }
+        case "pay": {
+            const runs = DB.pay.filter((r) => r.date >= from && r.date <= to), T = (f) => r2(runs.reduce((s, r) => s + f(r.tot), 0));
+            const rows = runs.map((r) => tr([esc(monthLabel(r.month)),[money(r.tot.gross), "num"], [money(r.tot.paye), "num"],[money(r.tot.nssf + r.tot.erNssf), "num"],[money(r.tot.shif), "num"],[money(r.tot.house + r.tot.erHouse), "num"],[money(r.tot.net), "num"]]));
+            rows.push(tr(["<b>Total</b>", [money(T((t) => t.gross)), "num"],[money(T((t) => t.paye)), "num"],[money(T((t) => t.nssf + t.erNssf)), "num"],[money(T((t) => t.shif)), "num"],[money(T((t) => t.house + t.erHouse)), "num"],[money(T((t) => t.net)), "num"]], "tot"));
+            return sec("Payroll & statutory remittances: " + fmtDate(from) + " to " + fmtDate(to)) + tbl([["Month"],["Gross", "num"], ["PAYE(KRA)", "num"],["NSSF (both)","num"],["SHIF (SHA)","num"],["Housing levy (both)", "num"],["Net pay","num"]], runs.length ? rows: [], "No payroll runs in this period.");
+        }
+        default: {
+            const m = {};
+            DB.exp.filter((e) => !e.void && e.date >= from && e.date <= to).forEach((e) => { m[e.cat] = (m[e.cat] || 0) + e.amt; });
+            const tot = r2(Object.values(m).reduce((a, b) => a + b, 0));
+            const rows = Object.entries(m).sort((a, b) => b[1] - a[1]).map(([c, v]) => tr([esc(c), [money(v), "num"],[Math.round((v / tot) * 100) + "%", "num"]]));
+            rows.push(tr(["<b>Total</b>",[money(tot),"num"], ""], "tot"));
+            return sec("Expenses by category: " + fmtDate(from) + " to " + fmtDate(to)) + tbl([["Category"],["Amount","num"],["Share","num"]], tot ? rows : [], "No expenses in this period.");
+        }
+    }
+}
+function vReports() {
+    const R = ui.rep;
+    return `<h2>Reprots</h2><div class="bar" style="margin-top: 12px"><select data-rep="type" style="max-width: 240px">${REPORTS.map(([k, l]) => `<option value="${k}" ${R.type === k ? "selected": ""}>${l}</option>`).join("")}</select>
+        <label class="mut">From</label><input type="date" data-rep="from" value="${R.from}" style="max-width:160px"><label class="mut">To</label><input type="date" data-rep="to" value="${R.to}" style="max-width:160px">
+        <span class="sp"></span><button data-a="csvRep">Export CSV</button><button class="pri" data-a="print">Print</button></div>
+        <div class="rep" id="repOut">${repHtml(R)}</div>`;
+}
+
+function vSettings() {
+    const s = DB.set, bands = s.bands.map(([w, r]) => (w == null ? "rest" : w) + "," + r).join("\n");
+    const f = (l, n, v, o) => F(l, n, v, o);
+    return `<h2>Settings</h2><form id="setForm" autocomplete="off">
+        <div class="card"><h3>Business</h3><div class="fg">${f("Business name", "company", s.company, { req: 1})}${f("Currency code","cur", s.cur, { req: 1 })}${f("VAT rate (%)", "vat", s.vat, { type: "number", min: 0 })}${f("Default customer payment terms (days)","payTerms", s.payTerms, { type: "number", min: 0 })}
+         ${f("Allow selling more than is in stock","allowNeg", s.allowNeg ? "1" : "0", {type: "select", opts: [["0", "No: block the sale"],["1","Yes: allow negative stock"]] })}</div></div>
+        <div class="card"><h3>Payroll reates (Kenya)</h3><p class="note">Defaults follow the February 2026 rules. Always confirm against KRA, NSSF and SHA before running real payroll.</p>
+        <div classs="fg">${f("NSSF rate (%)", "nssfRate", s.nssRate, {type: "number" })}${f("NSSF lower earings limit", "nssfLel", s.nssfLel, {type: "number" })}${f("NSSF upper earnings limit", "nssfUel", s.nssfUel, { type: "number" })}
+         ${f("SHIF rate (% of gross)", "shifRate", s.shifRate, {type: "number" })}${f("SHIF minimum per month", "shifMin", s.shifMin, {type: "number" })}${f("Housing levy rate (%, each side)", "houseRate", s.houseRate,{type: "number"})}
+         ${f("Personal relief per month","relief", s.relief, {type:"number" })}
+        <div class="full"><label>PAYE monthly bands: one per line as "band width, rate%". Use "rest" for the top band.</label><textarea name="bands" rows="5">${esc(bands)}</textarea></div></div>
+        <div class="bar"><button class="pri">Save settings</button></div></form>
+        <div class="card"><h3>Your data</h3><p class="note">Everything is stored in this browser on this computer. Export a backup regularly, especially before clearing  browser data.</p>
+        <div class="bar"><button  data-a="backup">⬇️ Export backup (.json)</button><button data-a="restore">📩 Import backup</button><input type="file" id="restoreFile" accept=".json,application/json" hidden> 
+        <span class="sp"></span><button data-a="demo">Load demo data</button><button class="dng" data-a="wipe">Erase everything</button></div><div>`;
+}
+
+const VIEWS = { dashboard: vDashboard, inventory: vInventory, purchasing: vPurchasing, sales: vSales, expenses: vExpenses, accounting: vAccounting, payroll: vPayroll, reports: vReports, settings: vSettings };
+const NAV = [["dashboard","📊","Dashboard"],["inventory","📦","Inventory"],["purchasing","🛒","Purchasing"],["sales","📃","Sales"],["expenses","💸","Expenses"],["accounting","📙","Accounting"],["payroll","🛂","Payroll"],["reports","📑","Reports"],["settings","⚙️","Settings"]];
+function render() {
+    const ls = lowStock().length, od = overdueInv().length;
+    $("#nav").innerHTML = `<div class="logo">📈 BizCore</div>` + NAV.map(([k, i, l]) => `<button class="${ui.view === k ? "on" : ""}" data-a="nav" data-id="${k}"><span>${l}</span>${k === "inventory" && ls ? `<span class="cnt">${ls}</span>`: ""}${k === "sales" && od ? `<span class="cnt">${od}</span>`: ""}</button>`).join("");
+    $("#top").innerHTML = `<button id="menuBtn" data-a="menu">📋</button><span class="co">${esc(DB.set.company)}</span><span class="mut">${fmtDate(today())}</span><button class="sm" data-a="invNew">+ Invoice</button><button class="sm" data-a="expNew">+ Expense</button>`;
+    document.title = DB.set.company + ".BizCore";
+    $("#view").innerHTML = VIEWS[ui.view]();
+}
+
+function lineRow() {
+    const ps = DB.prod.filter((p) => p.active !== false);
+    return `<tr class="ln"><td style="min-width:200px"><select class="lp"><option value="">- Choose product -</option>${ps.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select><div class="avail"></div></td>` +
+        `<td style="width:90px"><input class="lq" type="number" min="0" step="any" value="1"></td><td style="width:120px"><input class="lr" type="number" min="0" step="0.01"></td>`+
+        `<td class="lt num" style="width:110px">0.00</td><td style="width:30px"><button type="button" class="x" data-a="rmLine" title="Remove">X</button></td></tr>`;
+}
+function lineEditor(kind) {
+return `<h3 style="margin-top: 14px">Items</h3><div class="tw"><table class="lines" id="lines" data-kind="${kind}"><thead><tr><th>Product</th><th>Qty</th><th>${kind === "inv" ? "Unit price" : "Unit cost"}</th><th class="num">Amount</th><th></th></tr></thead><tbody>${lineRow()}</tbody></table></div>`+
+`<div class="bar" style="margin-top:8px"><button type="button" data-a="addLine">+ Add line</button>${kind === "inv" && DB.set.vat > 0 ? `<label style="display: flex;gap:6px;align-items: center; color: var(--txt)"><input type="checkbox" id="vatOn" name="vatOn" checked style="width:auto">Add VAT (${DB.set.vat}%)</label>`: ""}</div><div class="totbox" id="tot"></div>`;
+}
+function recalc(){
+const T = $("#lines"); if (!T) return;
+let sub = 0;
+T.querySelectorAll("tr.ln").forEach((r) => {const a = r2(num(r.querySelector(".lq").value) * num(r.querySelector(".lr").value)); sub += a; r.querySelector(".lt").textContent = a.toFixed(2); });
+sub = r2(sub);
+const inv = T.dataset.kind === "inv", vo = $("#vatOn"), vat = inv && vo && vo.checked ? r2(sub * DB.set.vat/100): 0;
+$("#tot").innerHTML = `<div><span>Subtotal</span><span>${money(sub)}</span></div>${inv ? `<div><span>VAT</span><span>${money(vat)}</span></div>`:""}<div class="g"><span>Total</span><span>${money(sub + vat)}</span></div>`;
+}
+function refreshAvail() {
+    const T = $("#lines"); if (!T) return;
+    const w = $("#mf [name=wh]"), inv = T.dataset.kind === "inv";
+    T.querySelectorAll("tr.ln").forEach((r) => {
+        const p = r.querySelector(".lp").value;
+        r.querySelector(".avail").textContent = p ? (inv ? "In stock here: " + qty(sq(p, w ? w.value : "")): "On habd (all warehouse):" + qty(tq(p))) : "";
+    });
+}
+const readLines = () => [...document.querySelectorAll("#lines tr.ln")].map((r) => ({ p: r.querySelector(".lp").value, q: num(r.querySelector(".lq").value), r: num(r.querySelector(".lr").value) })).filter((l) =>l.p && l.q > 0);
+
+function invNew() {
+    if (!DB.cus.length || !DB.prod.length) { toast("Add at least one customer and one product first", true); ui.view = DB.cus.length ? "inventory" : "sales"; ui.tab.sales = "cus"; render(); return;}
+    formModal("New sales invoice",`<div class="fg">
+    ${F("Customer", "cus","", {type: "select", req: 1, opts: [["","-choose customer -"], ...DB.cus.map((c) => [c.id, c.name])] })}
+    ${F("Sell from warehouse","wh", DB.wh[0].id, {type: "select", opts: DB.wh.map((w) => [w.id, w.name]) })}
+    ${F("Invoice date", "date", today(), {type: "date", req: 1})}${F("Due date","due", addDays(today(), DB.set.payTerms), {type: "date", req: 1})}</div>
+    ${lineEditor("inv")}<div class="fg" style="margin-top:8px">${F("Note (optional)", "note","",{full: 1})}</div>`,
+  (fd) => {
+    const inv = createInvoice({cus: g(fd, "cus"), wh: g(fd, "wh"), date: g(fd, "date"), due: g(fd, "due"), vatOn: !!fd.get("vatOn"), lines: readLines(), note: g(fd, "note") });
+    if (inv.due < inv.date) throw new Error("Due date cannot be before the invoice date");
+    toast("invoice " + inv.no + " created"); setTimeout(() =>invView(inv.id), 0);
+  }, "Create invoice", true);
+        recalc();
+}
+function invView(id) {
+    const i = DB.inv.find((x) => x.id === id), c = cusById(i.cus) || {}, st = invStatus(i);
+    openModal(`<div class="doc"><div class="hd"><div><div style="font-size:1.4rem; font-weight:800">${esc(DB.set.company)}</div></div>
+    <div style="text-align: right"><div style="font-size:1.3rem;font-weight:700">INVOICE ${esc(i.no)}</div><div>Date: ${fmtDate(i.date)}<br>Due: ${fmtDate(i.due)}<br><b>${st.toUpperCase()}</b></div></div></div>
+    <div style="margin-bottom:12px"><b>Bill to</b><br>${esc(c.name)}<br>${esc(c.address)}<br>${esc(c.phone)} ${esc(c.phone)} ${esc(c.email)}</div>
+    ${tbl([["Item"],["Qty","num"],["Unit price", "num"],["Amount","num"]], i.lines.map((l) => tr([esc(l.desc),[qty(l.q),"num"], [money(l.price), "num"],[money(l.amt), "num"]])))}
+    <div class="totbox"><div><span>Subtotal</span><span>${money(i.sub)}</span></div>${i.vat ? `<div><span>VAT (${i.vatRate}%)</span><span>${money(i.vat)}</span></div>`: ""}<div class="g"><span>Total</span><span>${money(i.total)}</span></div>
+    ${i.pays.map((p) => `<div><span>Paid ${fmtDate(p.date)} (${PAY_NAME[p.m]})</span><span>-${money(p.amt)}</span></div>`).join("")}<div class="g"><span>Balance due</span><span>${money(invBal(i))}</span></div></div>
+    ${i.note ? `<p>${esc(i.note)}</p>`: ""}<p style="margin-top:20px;text-align: center">Thank you for your business.</p></div>
+    <div class="mfoot noprint"><button data-a="close">Close</button>${!i.void && invBal(i) > 0.004 ? btn("Record payment", i.id) : ""}<button class="pri" data-a="print">🖨️ Print</button></div>`, true);
+}
+function invPayModal(id){
+    const i = DB.inv.find((x) => x.id === id);
+    formModal("Payment for " +  esc(i.no), `<p class="mut">Balance due: <b>${money(invBal(i))}</b></p><div class="fg">${F("Amount received","amt", invBal(i), { type: "number",step: "0.01", req: 1 })}${F("Date","date", today(), {type: "date", req: 1})}${F("Received into","m","mpesa", {type: "select", opts: payOpts })}</div>`,
+    (fd) => {invPay(id, gn(fd, "amt"), g(fd, "m"), g(fd, "date")); toast("Payment recorded"); }, "Record payment");
+}
+function poNew() {
+    if (!DB.sup.length || !DB.prod.length) {toast("Addat least one supplier and one product first", true); ui.view = DB.sup.length ? "inventory" : "purchasing"; ui.tab.purchasing = "sup"; render(); return;}
+    formModal("New purchase order", `<div class="fg">${F("Supplier", "sup","",{type: "select", req: 1, opts: [["","- choose supplier -"], ...DB.sup.map((s) => [s.id, s.name])] })}
+    ${F("Deliver to warehouse","wh", DB.wh[0].id,  {type: "select", opts: DB.wh.map((w) => [w.id, w.name]) })}${F("Order date", "date", today(), {type:"datte", req: 1})}${F("Expected delivery","exp", addDays(today(), 7), { type: "date" })}</div>
+    ${lineEditor ("po")}<div class="fg" style="margin-top:8px">${F("Note (optional)", "note", "", {full: 1})}</div>`,
+    (fd) => { const po = createPO({ sup: g(fd, "sup"), wh: g(fd, "wh"), date: g(fd, "date"), exp: g(fd, "exp"), lines: readLines(), note: g(fd, "note") }); toast(po.no + " created.Receive the goods when they arrive."); },  "Create order", true);
+    recalc();
+    }
+    function poView(id) {
+        const p =DB.po.find((x) => x.id === id), s = supById(p.sup) || {};
+        openModal(`<div class="doc"><div class="hd"><div><div style="font-size:1.4rem;font-weight:800">${esc(DB.set.company)}</div></div><div style="text-align:right"><div style="font-size:1.3rem;font-weight:700">PURCHASE ORDER ${esc(p.no)}</div>Date: ${fmtDate(p.date)}<br>Expected: ${fmtDate(p.exp)}<br><b>&{poStatus(p).toUpperCase()}</b></div></div>
+        <div style="margin-bottom:12px"><b>Supplier</b><br>${esc(s.name)}<br>${esc(s.phone)} ${esc(s.email)}<br>Deliver to: ${esc((whById(p.wh) || {}).name)}</div>
+        ${tbl([["Item"],["Ordered","num"], ["Received", "num"],["Unit cost","num"],["Amount","num"]], p.lines.map((l) => tr([esc((prodById(l.p) || {}).name), [qty(l.q), "num"], [qty(l.rec), "num"],[money(l.cost), "num"]])))}
+        <div class="totbox"><div class="g"><span>Order total</span><span>${money(poTotal(p))}</span></div><div><span>Received so far</span><span>${money(p.recVal)}</span></div><span>Paid</span><span>${money(poPaid(p))}</span></div><div class="g"><span>You owe</span><span>${money(poBal(p))}</span></div></div>
+        ${p.note ? `<p>${esc(p.note)}</p>`:""}</div><div class="mfoot noprint"><button data-a="close">Close</button><button class="pri" data-a="print">🖨️ Print</button></div>`, true);
+    }
+    function poRecvModal(id){
+        const p = DB.po.find((x) => x.id === id);
+        formModal("Receive goods: " + esc(p.no), `<div class="fg">${F("Into warehouse", "wh", p.wh, { type: "select", opts: DB.wh.map((w) => [w.id, w.name]) })}${F("Date received","date", today(), {type: "date", req: 1})}</div>
+        <h3 style="margin-top:14px">Quantity received now</h3>${tbl([["Product"],["Ordered","num"],["Already received","num"],["Receive now","num"]], p.lines.map((l, i) => tr([esc(prodById(l.p).name), [qty(l.q), "num"], [qty(l.rec), "num"], `<input name="r${i}" type="number" min="0" step="any" value="${r3(l.q - l.rec)}" style="width:100px">`])))}
+        <p class="note">This adds the stock, updates the average cost, and records what you owe the supplier.</p>`,
+        (fd) => { receivePO(id, p.lines.map((_, i) => gn(fd, "r" + i)), g(fd, "wh"), g(fd, "date")); toast("Goods received into stock"); }, "Receive goods", true);
+    }
+    function poPayModal(id) {
+        const p = DB.po.find((x) => x.id === id);
+        formModal("Pay supplier: " + esc(p.no), `<p class="mut">You owe: <b>${money(poBal(p))}</b></p><div class="fg">${F("Amount paid", "amt", poBal(p), { type: "number", step: "0.01", req: 1})}${F("Date","date", today(), {type: "date", req: 1})}${F("Paid from","m","bank", {type: "select", opts: payOpts })}</div>`,
+        (fd) => {payPO(id, gn(fd, "amt"), g(fd, "m"), g(fd, "date")); toast("Payment recorded"); }, "Record payment");
+    }
+
+    function prodForm(id){
+    const p = id ? prodById(id) : {sku: "", name: "", cat: "", unit: "pc", cost: 0, price: 0, reorder:0}, lock = id && tq(id) > 0;
+    formModal(id ? "Edit product" : "New product", `<div class="fg">${F("SKU / code", "sku", p.sku, {req: 1})}${F("Product name", "name", p.name, {req: 1})}${F("Category","cat", p.cat)}${F("Unit (pc, kg, box...)", "unit", p.unit)}
+    ${F(lock ? "Average cost (auto-updated)":"Cost price","cost",p.cost, {type: "number", min: 0, ro: lock })}${F("Selling price","price",p.price, { type: "number", min: 0})}${F("Reorder level (alert at or below)", "reorder",p.reorder, {type: "number", min: 0})}
+    ${id ? "": F("Opening stock quantity","openq", 0, { type: "number", min: 0}) + F("Opening stock warehouse","openw", DB.wh[0].id, {type: "select", opts: DB.wh.map((w) => [w.id, w.name]) })}</div>
+    ${id ? "": "<p class='note'>Opening stock is booked against Owner's Capital. For later stock, use purchasing.</p>"}`,
+    (fd) => {
+        const sku = g(fd, "sku"), name = g(fd, "name"), cost = gn(fd, "cost"), price = gn(fd, "price");
+        if (!sku || !name) throw new Error("SKU and name are required");
+        if (cost < 0 || price < 0) throw new Error("Prices cannot be negative");
+        if (DB.prod.some((x) => x.id !== id && x.sku.toLocaleLowerCase() === sku.toLocaleLowerCase())) throw new Error("That SKU is already used");
+        tx(() => {
+            const f = { sku, name, cat: g(fd, "cat"), unit: g(fd, "unit") || "pc", price, reorder: gn(fd, "reorder") };
+            if (id) {const p0 = prodById(id); Object.assign(p0, f); if (!lock) p0.cost = cost; return;}
+            const p1 = { id: nid("PR"), ...f, cost, active: true };
+            DB.prod.push(p1);
+            const oq = gn(fd, "openq");
+            if (oq > 0) {mv(p1.id, g(fd, "openw"), oq, "opening", "OPEN", "Opening stock");const v = r2(oq * cost); post(today(), "OPEN-" +p1.id, "Opening stock: " + name, [["1200",v,0],["3000", 0, v]]);}
+        });
+        toast("Product saved");
+    });
+}
+function partyForm(kind, id) {
+    const list = kind === "sup" ? DB.sup : DB.cus, p = id ? list.find((x) => x.id === id) : {name: "",contact:"",phone:"", email:"", address: "", terms: DB.set.payTerms};
+    formModal((id ? "Edit ": "New ") + (kind === "sup" ? "supplier" : "customer"), `<div class="fg">${F("Name", "name", p.name, {req: 1})}${F("Contact person", "contact",p.contact)}${F("Phone", "phone", p.phone)}${F("Email","email",p.email, {type: "email" })}
+        ${F("Address","address",p.address, {full: kind === "cus" ? F("Payment terms (days)", "terms", p.terms, {type:"number", min: 0 }) : ""})}</div>`,
+        (fd) => {
+            const name = g(fd, "name"); if (!name) throw new Error("Name is required");
+            const f = { name, contact: g(fd, "contact"), phone: g(fd, "phone"), email: g(fd, "email"), address: g(fd, "address")};
+            if (kind === "cus") f.terms = Math.max(0, Math.round(gn(fd, "terms")));
+            tx(() => { if (id) Object.assign(p, f); else list.push({id: nid(kind === "sup" ? "S" : "C"), ...f });});
+            toast("Saved");
+        });
+}
+function whForm(id){
+    const w = id ? whById(id) : { name: "", loc: ""};
+    formModal(id ? "Edit warehouse": "New warehouse", `<div class="fg">${F("Name","name", w.name, {req: 1})}${F("Location","loc", w.loc)})</div>`, (fd) => {
+        if (!g(fd, "name")) throw new Error("Name is required");
+        tx(() => { if (id) Object.assign(w, { name: g(fd, "name"), loc: g(fd, "loc") }); else DB.wh.push({id: nid("W"), name: g(fd, "name"), loc: g(fd, "loc") }); });
+    });
+}
+function expNew() {
+    formModal("Record an expense", `<div class="fg">${F("Date","date", today(), {type: "date", req: 1})}${F("Category","cat","Rent", {type: "select",opts: Object.keys(EXP_CATS).map((c) => [c, c]) })}${F("Paid to", "payee","")}
+        ${F("Amount","amt","", {type: "number", step: "0.01",req: 1, min: 0 })}${F("Paid from","m","mpesa", {type: "select",opts: payOpts })}${F("Note","note","")}</div>`,
+        (fd) => {addExpense({date: g(fd,"date"),cat: g(fd, "cat"), payee: g(fd, "payee"), amt: gn(fd, "amt"), m:g(fd, "m"), note: g(fd, "note") }); toast("Expense recorded");});
+}
+function capitalNew(){
+    formModal("Owner capital", `<p class="note">Money the owner puts into the business. Increases your cash/bank and owner's equity.</p><div class="fg">${F("Date","date", today(), { type:"date", req: 1})}${F("Amount","amt","", {type:"number", step: "0.01",req: 1, min: 0})}${F("Paid into","m","bank",{type: "select", opts: payOpts})}${F("Note","note","Owner capital introduced")}</div>`,
+    (fd) => {const a = r2(gn(fd, "amt")); if (!(a > 0)) throw new Error("Enter an amount above zero"); tx(() => post(g(fd, "date"), "CAP-" + (DB.seq.n + 1), g(fd, "note") || "Owner capital", [[PAY_ACC[g(fd, "m")], a, 0],["3000", 0, a]])); toast("Capital recorded"); });
+}
+function jeNew() {
+    const accOPts = [["","-account -"], ...ACC.map(([c, n]) => [c, c + " " + n])];
+    let rows = ""; for (let k = 0; k < 4; k++) rows += `<tr><td>${F("","a" + k,"", {type: "select", opts: accOPts })}</td><td><input name="d${k}" type="number" min="0" step="0.01" placeholder="Debit"></td><td><input name="d${k}" type="number" min="0" step="0.01" placeholder="Debit"></td><td><input name="c${k}" type="number" min="0" step="0.01" placeholder="Credit"></td></tr>`;
+    formModal("Manual journal entry", `<div class="fg">${F("Date","date", today(), {type: "date", req: 1})}${F("Description","memo", "", {req: 1})}</div><div class="tw lines" style="margin-top:10px"><table><thead><tr><th>Account</th><th>Debit</th><th>Credit</th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">Total debits must equal total credits. Use at least two lines.</p>`,
+    (fd) => {const L = []; for (let k= 0; k < 4; k++) if(g(fd, "a" + k)) L.push([g(fd, "a" + k), gn(fd, "d" + k), gn(fd, "c" + k)]); if (L.length < 2) throw new Error("Use aat least two lines"); tx(() => post(g(fd,"date"), "JE-" + (DB.seq.n + 1), g(fd, "memo"), L)); toast("Journal posted"); }, "Post journal", true);
+}
+function stockAdjModal(id) {
+    const p = prodById(id);
+    formModal("Stock count: " + esc(p.name), `<p class="note">Enter what you actually counted. The difference is booked as an inventory adjustment (gain or loss) at average cost.</p><div class="fg">${F("Warehouse", "w", DB.wh[0].id, {type: "select", opts: DB.wh.map((w) => [w.id, w.name + " (system: " + qty(sq(id, w.id)) + ")"]) })}${F("Counted quantity", "q", qty(sq(id, DB.wh[0].id)), {type: "number", min: 0, req: 1})}${F("Reason", "why", "Stock count", {full: 1})}</div>`,
+    (fd) => {adjustStock(id, g(fd, "w"), g(fd, "why"), gn(fd, "q")); toast("Stock count updated"); });
+}
+function empForm(id){
+    const e = id ? DB.emp.find((x) => x.id === id) : {name: "",idNo: "", pin: "", pos: "", dept: "", start: today(), phone:"", bank:"", basic: "",allow: 0};
+    formModal(id ? "Edit employee": "New employee", `<div class="fg">${F("Full name","name", e.name, {req: 1})}${F("Nation ID no.", "idNo", e.idNo)}${F("KRA PIN", "pin", e.pin)}${F("Phone","phone", e.phone)}${F("Job title", "pos", e.pos)}${F("Department", "dept", e.dept)}
+    ${F("Start date", "start", e.start, {type: "date" })}${F("Bank / M-Pesa details","bank", e.bank)}${F("Basic salary / month", "basic", e.basic, {type: "number", min: 0, req: 1 })}${F("Taxable allowances / month", "allow", e.allow, {type: "number", min: 0 })}</div>`,
+    (fd) => {
+    if (!g(fd, "name")) throw new Error("Name is required");
+    const f = {name: g(fd, "name"), idNo: g(fd, "idNo"), pin: g(fd, "pin"), phone: g(fd, "phone"), pos: g(fd, "pos"), dept: g(fd, "dept"), start: g(fd, "start"), bank: g(fd, "bank"), basic: gn(fd, "basic"), allow: gn(fd, "allow") };
+    if (!g(f.basic > 0)) throw new Error("Enter the basic salary");
+    tx(() => { if (id) Object.assign(e, f); else DB.emp.push({ id: nid("EM"), active: true, ...f }); });
+    toast("Employee saved");  
+    });
+}
+function payNew() {
+    const act = DB.emp.filter((e) => e.active !== false);
+    if (!act.length) { toast("Add employees first", true); ui.view = "payroll"; ui.tab.payroll = "emps"; render(); return;}
+    const rows = act.map(calcPay), T = (k) => r2(rows.reduce((s, r) => s + r[k], 0));
+    const pr = rows.map((r) => tr([esc(r.name), [money(r.gross), "num"],[money(r.nssf), "num"],[money(r.shif),"num"],[money(r.house), "num"],[money(r.paye), "num"],[money(r.net), "num ok"]]));
+    pr.push(tr(["<b>Total</b>", [money(T("gross")), "num"],[money(T("nssf")), "num"],[money(T("shif")), "num"],[money(T("house")), "num"],[money(T("paye")), "num"],[money(T("net")), "num"]], "tot"));
+    formModal("Run payroll", F("Month", "month", today().slice(0, 7),{type: "month", req: 1}) + `<h3 style="margin-top:14px">Preview</h3>${tbl([["Employee"],["Gross", "num"],["NSSF","num"],["SHIF","num"],["Housing levy","num"],["PAYE","num"],["Net pay","num"]], pr)}
+    <p class="note">Employer also pays matching NSSF (${money(T("erNssf"))}) and Housing Levy (${money(T("erHouse"))}) each month. Posting records the cost and what you owe staff,KRA, NSSF and SHA.</p>`,
+    (fd) => {runPayroll(g(fd, "month")); ui.tab.payroll = "runs"; toast("Payroll posted. Now pay salaries and remit statutory deductions."); }, "Post payroll", true);
+}
+function payView(id) {
+    const r = DB.pay.find((x) => x.id === id), t = r.tot;
+    openModal(`<div class="doc"><div class="hd"><div style="font-size:1.3rem;font-weight:800">${esc(DB.set.company)}<br><span style="font-size:rem; font-weight:600">Payroll: ${esc(monthLabel(r.month))}</span></div></div>
+    ${tbl([["Employee"],["Gross","num"],["NSSF","num"],["SHIF","num"],["Housing levy","num"],["Taxable pay","num"],["PAYE","num"],["Net pay", "num"]],[...r.rows.map((x) => tr([esc(x.name),[money(x.gross), "num"],[money(x.nssf), "num"], [money(x.shif), "num"],[money(x.house),"num"],[money(x.taxable), "num"],[money(x.paye), "num"],[money(x.net), "num"]])),
+    tr(["<b>Total</b>", [money(t.gross), "num"],[money(t.nssf), "num"],[money(t.shif),"num"],[money(t.house),"num"],[money(t.paye),"num"],[money(t.net),"num"]], "tot")])}
+    <p style="margin-top:10px">Employer contributions: NSSF ${money(t.erNssf)}. Housing levy ${money(t.erHouse)}. Total employer cost: <b>${money(r2(t.gross + t.erNssf + t.erHouse))}</b>.</p></div>
+    <div class="mfoot noprint"><button data-a="close">Close</button><button class="pri" data-a="print">🖨️ Print</button></div>`, true);
+}
+function dateMethodModal(title, amtText, onOk){
+    formModal(title, `<p class="mut">${amtText}</p><div class="fg">${F("Date","date", today(), {type: "date", req: 1})}${F("Paid from","m","bank", {type: "select", opts: payOpts })}</div>`, 
+    (fd) => onOk(g(fd, "m"), g(fd, "date")), "Confirm");
+}
+
+const confirmDo = (msg, fn) => {
+    if (confirm(msg)) {
+        try {
+            fn();
+        }catch (e) {
+            toast(e.message, true);
+        }
+    }
+};
+const ACT = {
+    close: closeModal, print: () => window.print(), menu: () => document.body.classList.toggle("navopen"),
+    nav(id) {ui.view = id; ui.q = ""; document.body.classList.remove("navopen"); render(); $("#view").scrollTop = 0; },
+    tab(id) {const [v, t] = id.split(":"); ui.tab[v] = t; ui.q = ""; render(); },
+    addLine() { $("#lines tbody").insertAdjacentHTML("beforeend", lineRow()); },
+    rmLine(_, b) {const T = $("#lines"); if (T.querySelectorAll("tr.ln").length > 1) {b.closest("tr").remove(); recalc(); } },
+    prodNew: () => prodForm(), prodEdit: prodForm, stockAdj: stockAdjModal, stockTrf: stockAdjModal,
+    prodDel(id) {
+        const p = prodById(id), used = DB.moves.some((m) => m.p === id) || DB.inv.some((i) => i.lines.some((l) => l.p === id)) || DB.po.some((o) => o.lines.some((l) => l.p === id));
+        confirmDo(used ? `"${p.name}" has history,so it will be hidden (not deleted). Continue?`:`Delete "${p.name}"?`, () => {
+            if (tq(id) > 0) throw new Error("Stock is still on hand. Do a stock count to zero first.");
+            if (used) p.active = false; else DB.prod.splice(DB.prod.indexOf(p), 1);
+            save();
+        });
+    },
+    whNew: () => whForm(), whEdit: whForm,
+    supNew: () => partyForm("sup"), supEdit: (id) => partyForm("sup", id), cusNew: () => partyForm("cus"), cusEdit: (id) => partyForm("cus", id),
+    supDel(id) {if (DB.po.some((p) => p.sup === id)) return toast("This supplier has purchase orders and cannot be  deleted", true); confirmDo("Delete this supplier?",() => {DB.sup = DB.sup.filter((s) => s.id !== id); save(); }); },
+    cusDel(id) {if (DB.inv.some((i) => i.cus === id)) return toast("This customer has invoices and cannot be deleted", true); confirmDo("Delete this customer?", () => {DB.cus = DB.cus.filter((c) => c.id !== id); save(); }); },
+    invNew, invView, invPay: invPayModal,
+    invVoid: (id) => confirmDo("Void this invoice? Stock is returned and the sale is reversed in the books.",() => { voidInvoice(id); toast("Invoice voided"); }),
+    poNew, poView, poRecv: poRecvModal, poPay: poPayModal,
+    poCancel: (id) => confirmDo("Cancel this purchase order?",() => cancelPO(id)),
+    expNew, expVoid: (id) => confirmDo("Void this expense? It will be reversed in the books.",() => voidExpense(id)),
+    capital: capitalNew, jeNew,
+    empNew: () => empForm(), empEdit: empForm, payNew, payView,
+    empToggle(id) {const e = DB.emp.find((x) => x.id === id); e.active = e.active === false; save(); render(); },
+    payPaid(id) {const r = DB.pay.find((x) => x.id === id); dateMethodModal("Pay salaries: " + monthLabel(r.month), "Net salaries to pay: " + money(r.tot.net),(m, d) => {payRunSalaries(id, m, d); toast("Salaries marked as paid"); }); },
+    payRemit(id) {const r = DB.pay.find((x) => x.id === id), t = r.tot; dateMethodModal("Remit statutory deductions: " + monthLabel(r.month), "PAYE" + money(t.paye) + ".NSSF " + money(t.nssf + t.erNssf) + ".SHIF " + money(t.shif) + ". Housing levy " + money(t.house + t.erHouse), (m, d) => {remitRun(id, m, d); toast("Remittance reocorded"); }); },
+    csvProd: () => csvDownload("products",["SKU", "Name","Category","Unit","Avg cost","Price", "In stock","Reorder level"], DB.prod.filter((p) => p.active !== false).map((p) => [p.sku, p.name,p.cat, p.unit,p.cost, p.price, tq(p.id), p.reorder])),
+    csvInv: () => csvDownload("invoices",["Invoice","Date","Customer","Due","Total","Paid","Balance","Status"], DB.inv.map((i) => [i.no, i.date, (cusById(i.cus) || {}).name, i.due, i.total, invPaid(i), invBal(i), invStatus(i)])),
+    csvJr: () => csvDownload("journal",["Date","Ref","Description","Account","Debit","Credit"], DB.jr.flatMap((j) => j.lines.map((l) => [j.date,j.ref,j.memo, l.a + " " + ACCT[l.a].n, l.d, l.c]))),
+    csvEmp: () => csvDownload("employees", ["Name", "ID no", "KRA PIN", "Position","Department","Start","Basic","Allowances"], DB.emp.map((e) => [e.name, e.idNo, e.pin, e.pos, e.dept, e.start, e.basic, e.allow])),
+    csvRep() {const rows = [...document.querySelectorAll("#repOut tr")].map((r) => [...r.children].map((c) => c.textContent.trim())); if (!rows.length) return toast("Nothing to export", true); csvDownload("report-" + ui.rep.type, rows[0], rows.slice(1)); },
+    backup() {const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(DB)], {type: "application/json" })); a.download = "bizcore-backup-" + today() + ".json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); },
+    restore() { $("#restoreFile").click(); },
+    wipe() { if (confirm("Erase ALL date in BizCore? This cannot be undone.") && confirm("Really erase everything? Export a backup first if unsure.")) {DB = blank(); save(); ui.view = "dashboard"; render(); toast("All data erased"); } },
+    demo() { if (!(DB.prod.length || DB.inv.length || DB.emp.length) || confirm("Loading demo data replaces everything  currenlty stored. Continue?")) { try {loadDemo(); ui.view = "dashboard"; render(); toast("Demo data loaded"); } catch (e) {toast(e.message, true); }}},
+};
+document.addEventListener("click",(e) => {const b = e.target.closest("[data-a]"); if (!b || !ACT[b.dataset.a]) return; try {ACT[b.dataset.a](b.dataset.id, b); } catch (err) {toast(err.message, true); }});
+document.addEventListener("input", (e) => {
+    const t = e.target;
+    if (t.matches("[data-q]")) {ui.q = t.value; render(); const n = $("[data-q]"); if (n){n.focus(); n.setSelectionRange(n.value.length, n.value.length);}}
+    else if (t.closest("#lines")) recalc();
+});
+document.addEventListener("change", (e) => {
+    const t = e.target;
+    if (t.matches("[data-rep]")){ui.rep[t.dataset.rep] = t.value; render(); }
+    else if (t.matches("[data-exp]")){ui.expFilter = t.value; render(); }
+    else if (t.matches(".lp")) {const p = prodById(t.value), r = t.closest("tr"); if (p) r.querySelector(".lr").value = $("#lines").dataset.kind === "inv" ? p.price : p.cost; refreshAvail(); recalc(); }
+    else if (t.id === "vatOn") recalc();
+    else if (t.name === "wh" && $("#lines")) refreshAvail();
+    else if (t.name === "cus" && $("#lines")) {const c = cusById(t.value),d = $("#mf [name=date]").value || today(); if (c) $("#mf [name=due]").value = addDays(d, c.terms); }
+    else if (t.id === "restoreFile" && t.files[0]) {
+        const rd = new FileReader();
+        rd.onload = () => {
+            try {
+                const d = JSON.parse(rd.result);
+                if (!d || d.v !== 1 || !Array.isArray(d.jr) || !Array.isArray(d.prod)) throw new Error("This is not a BizCore backup file");
+                if (!confirm("Replace all current data with this backup?")) return;
+                const b = blank(); DB = Object.assign(b, d, { set: Object.assign(b.set, d.set) }); save(); render(); toast("Backup restored");
+            }catch (err) {toast(err.message, true); }
+        };
+        rd.readAsText(t.files[0]); t.value = "";
+    }
+});
+document.addEventListener("submit", (e) => {
+    if (e.target.id !== "setForm") return;
+    e.preventDefault();
+    try {
+        const fd = new FormData(e.target), s = DB.set;
+        const bands = g(fd, "bands").split("\n").map((x) => x.trim()).filter(Boolean).map((l) => {
+            const [w, r] = l.split(",").map((x) => x.trim()), rate = num(r);
+            if (!(rate >= 0 && rate <= 100)) throw new Error("Band PAYE band: " + l);
+            if (w.toLocaleLowerCase() === "rest") return[null, rate];
+            if (!(num(w) > 0)) throw new Error("Bad PAYE band: " + l);
+            return[num(w), rate];
+        });
+        if (!bands.length || bands.slice(0, -1).some((b) => b[0] == null) || bands[bands.length - 1][0] !== null) throw new Error("PAYE bands: only the last line may be 'rest', and it must be there");
+        const cur = g(fd, "cur").toUpperCase().slice(0, 6), co = g(fd, "company");
+        if (!co || !cur) throw new Error("Business name and currency are required");
+        Object.assign(s, {company: co, cur, vat: Math.max(0, gn(fd, "vat")), payTerms: Math.max(0, Math.round(gn(fd, "payTerms"))), allowNeg:g(fd, "allowNeg") === "1",
+        nssfRate: gn(fd, "nssfRate"), nssfLel: gn(fd, "nssfLel"), nssfUel: gn(fd, "nssfUel"), shifRate: gn(fd, "shifRate"), shifMin: gn(fd, "shifMin"),houseRate: gn(fd, "houseRate"), relief: gn(fd, "relief"), bands});
+        save(); render(); toast("Settings saved");
+    }catch (err) {
+        toast(err.message, true);
+    }
+});
+document.addEventListener("keydown", (e) => {if (e.key === "Escape" && $("#modalHost").firstChild) closeModal(); });
+
+function loadDemo(){
+    tx(() => {
+        DB = blank();
+        let seed = 20261228;
+        const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        const pick = (a) => a[Math.floor(rnd() * a.length)];
+        const t = today(), base = t.slice(0, 7) + "-01", clampD = (d) => (d > t ? t : d);
+        Object.assign(DB.set, {company: "Mwangaza wholesalers"});
+        DB.wh = [{id: "W1", name: "Main Warehouse", loc: "Industrial Area, Nairobi"}, {id: "W2", name: "Westlands Shop", loc: "Westlands, Nairobi"}];
+        const PR = [
+            ["FLR-001", "Maize Flour 2kg", "Groceries","pack", 118, 1200, "S1"],["SUG-001", "Sugar 1kg", "Groceries", "pack", 142, 900, "S1"],["OIL-001","Cooking Oil 1L","Groceries","btl",260,600,"S1"],
+            ["RIC-001", "Pishori Rice 5kg", "Groceries","bag", 720, 150, "S1"],["TEA-001", "Tea Leaves 500g", "Groceries", "pack", 215, 300, "S1"],["SLT-001","Salt 1kg","Groceries","pack",32,800,"S1"],
+            ["SOP-001", "Bar Soap 800g", "Household","pc", 95, 500, "S2"],["DET-001", "Detergent 1kg", "Household", "pack", 230, 250, "S2"],["TIS-001","Toilet Paper 10px","Household","pack",290,300,"S1"],
+            ["WAT-001", "Bottled Water 500ml (24)", "Beverages","carton", 360, 200, "S2"],["MLK-001", "UHT Milk 500ml (12)", "Beverages", "carton", 780, 120, "S2"],
+            ["NTB-001", "Exercise Book A4", "Stationery","pc", 42, 700, "S3"],["PEN-001", "Ballpoint Pens (box of 50)", "Stationery", "box", 310, 60, "S3"],
+        ].map(([sku, name, cat, unit, cost, d, s], i) => ({id: "PR" + (i + 1), sku, name, cat, unit, cost: 0, price: Math.round(cost * 1.28), reorder: Math.round(d * 0.12), active: true, _c:cost, _d: d, _s: s}));
+        PR.forEach((p) => { DB.prod.push({id: p.id, sku: p.sku, name: p.name, cat: p.cat, unit: p.unit, cost: 0, price: p.price, reorder: p.reorder, active: true }); });
+        DB.sup = [{id: "S1",name: "Savannah Foods Ltd", contact:"James Kiprop", phone: "0711000111", email: "sales@savanah.exaple", address: "Nairobi"},
+        {id: "S2", name: "Rift Valley Distributors", contact: "Lucy Chebet", phone: "0722000222",email: "order@riftvalley.example", address: "Nakuru"},
+        {id: "S3", name: "Lakeview Stationers", contact: "Samuel Ouma", phone: "0733000333",email: "info@lakeview.example", address: "Kisumu"},];
+        DB.cus = [["Kamau General Store", 14],["Wanjiku Minimart", 14],["Mombasa Road Supermarket", 30],["Hilltop Hotel", 30],["Otieno Retailers", 14],["Green Valley School", 30]]
+        .map(([name, terms], i) => ({ id: "C" + (i + 1), name, contact: "", phone: "07" + (10 + i) + " 555 0" + i + "0", email: "", address: "Kenya", terms }));
+        DB.emp = [["Grace Njeri","General Manager","Management", 55000, 8000, "2024-02-01"],["Peter Otieno","Accountant","Finace", 35000, 4000, "2024-06-01"],["Mary Achieng","Sales Executive","Sales", 25000, 3000,"2025-01-15"],
+        ["John Mutua", "Storekeeper", "Warehouse", 18000, 2000, "2025-03-01"],["Faith Wambui","Cashier","Shop", 16000, 2000, "2025-05-01"]]
+        .map(([name, pos, dept, basic, allow, start], i) => ({id: "EM" + (i + 1), name, idNo: "3" + (1000000 + i * 7919), pin: "A00" + (1234567 + i) + "Z", pos, dept, start, phone: "", bank:"", basic, allow, active: true }));
+        DB.seq.n = 100;
+
+        const first = addMonths(base, -5);
+        post(first, "Owner capital introduced", [["1010", 2500000, 0],["3000", 0, 2500000]]);
+
+        for (let m = -5; m <= 0; m++) {
+            const ms = addMonths(base, m), maxDay = m === 0 ? Number(t.slice(8)) : 28, dateOf = (d) => clampD(addDays(ms, Math.min(d, maxDay) - 1));
+            ["S1","S2","S3"].forEach((sid) => {
+                const lines = PR.filter((p) => p._s === sid && !(m === 0 && (p.sku === "OIL-001" || p.sku === "TEA-001"))).map((p) => ({p: p.id, q: Math.round(p._d  * (m === -5 ? 1.15 : 0.95 + rnd() * 0.2)), r:Math.round(p._c * (0.97 + rnd() * 0.06)) }));
+                const po = createPO({sup: sid, wh: "W1",date: dateOf(1), exp: dateOf(3), lines });
+                if (!(m === 0 && sid === "S3")) receivePO(po.id, po.lines.map((l) => l.q), "W1", dateOf(2));
+                if (m < 0 || (m === 0 && sid === "S1" && false)) {const pd = addDays(po.date, 21); if (pd <= t) payPO(po.id,poBal(po), "bank", pd); }
+            });
+
+            const plan = [];
+            for (let k = 0; k < 16; k++) plan.push({ d:3 + Math.floor(rnd() * 25), c: pick(DB.cus) });
+            plan.sort((a, b) => a.d - b.d ).forEach ((pl) => {
+                const date = dateOf(pl.d), lines = [];
+                PR.forEach((p) => {
+                    if (rnd() > 0.32) return;
+                    const q = Math.min(sq(p.id, "W1"), Math.max(1, Math.round((p._d / 5) * (0.6 + rnd() * 0.8))));
+                    if (q >= 1) lines.push({p: p.id, q, r: p.price });
+                });
+                if (!lines.length) return;
+                const inv = createInvoice({cus: pl.c.id, wh: "W1", date, due: addDays(date, pl.c.terms), vatOn: true, lines });
+                const age = daysBetween(date, t), roll = rnd();
+                if (age > 50) { if (roll < 0.88){const pd = clampD(addDays(inv.due, Math.floor(rnd() * 10))); invPay(inv.id, inv.total, pick(["mpesa","bank","cash"]), pd < date ? date : pd); }}
+                else if (roll < 0.45) {const pd = clampD(addDays(date, 5 + Math.floor(rnd() * 10))); invPay(inv.id, inv.total, pick(["mpesa","bank"]), pd); }
+                else if (roll < 0.6) { const pd = clampD(addDays(date, 6)); invPay(inv.id, r2(inv.total/2), "mpesa", pd); }
+            });
+
+            [["Rent","Landlord", 45000, 1],["Utilities","Kenya Power & Water", 9000 + Math.round(rnd() * 5000), 10],["Transport & Fuel","Fuel station", 6000 + Math.round(rnd() * 4000), 12],
+            ["Transport & Fuel","Delivery van service", 3000 + Math.round(rnd() * 2000), 22],["Marketing","Radio ads", 4000, 15],["Office Supplies","Stationery shop", 1500 + Math.round(rnd() * 1000), 18]].forEach(([cat, payee, amt, d]) => {
+                const date = addDays(ms, d - 1); if (date <= t) addExpense({date, cat, payee, amt, m: cat === "Rent" ? "bank": "mpesa", note: "" });
+            });
+            if (m < 0) {
+                const run = runPayroll(ms.slice(0, 7)); payRunSalaries(run.id, "bank", run.date); const rd = addDays(addMonths(ms, 1), 8); if (rd <= t) remitRun(run.id, "bank", rd);}
+        }
+        DB.prod.forEach((p) => {const x = PR.find((q) => q.id === p.id); if (!p.cost) p.cost = x._c; });
+        ["FLR-001","SUG-001", "SOP-001","WAT-001"].forEach((sku) => {const p = DB.prod.find((x) => x.sku === sku); const q = Math.floor(sq(p.id, "W1") * 0.12); if (q > 0) transferStock(p.id, "W1","W2",q); });
+        DB.moves.forEach((mv0) => {if (mv0.date > t) mv0.date = t; });
+    });
+}
+
+render(); 
+</script>
+    </body>
+</html>
