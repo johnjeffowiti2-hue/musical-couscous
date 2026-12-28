@@ -1,0 +1,471 @@
+{<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <title>ToolBox - Converter & Calculator</title>
+        <style>
+            *{
+                box-sizing: border-box;
+            }
+            body{
+                margin: 0;
+                min-height: 100vh;
+                background: #f1f5f9;
+                color: #0f172a;
+                font-family: "Segoe UI", system-ui, sans-serif;
+                display: flex;
+                justify-content: center;
+                padding: 20px 12px;
+            } 
+            body.dark{
+                background: #0f172a;
+            color: #e2e8f0;
+        }
+        .app{
+            width:100%;
+            max-width:420px;
+            background: #fff;
+            border-radius:16px;
+            padding: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        }
+        body.dark .app{
+            background: #1e293b;
+        }
+        header{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        h1{
+            margin: 0;
+            font-size: 1.4rem;
+        }
+        .theme{
+            background: none;
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+        }
+        .tabs{
+            display: flex;
+            gap: 8px;
+            margin: 16px 0;
+        }
+        .tab{
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: #e2e8f0;
+            color: #334155;
+            cursor: pointer;
+            border-radius: 10px;
+        }
+        .tab.active{
+            background: #2563eb;
+            color: #fff;
+        }
+        body.dark .tab{
+            background: #334155;
+            color: #cbd5e1;
+        }
+        body.dark .tab.active{
+            background: #2563eb;
+            color: #fff;
+        }
+        .panel{
+            display: none;
+        }
+        .panel.active{
+            display: block;
+        }
+        label{
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+        select, input[type="number"]{
+            width: 100%;
+            padding: 12px;
+            margin: 4px 0 12px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            font-size: 1rem;
+            background: #fff;
+        }
+        body.dark select, body.dark input[type="number"]{
+            background: #0f172a;
+            border-color: #475569;
+            color: #e2e8f0;
+        }
+        .row{
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+        }
+        .row > div {
+            flex: 1;
+        }
+        .swap{
+            padding: 12px;
+            margin-bottom: 12px;
+            border: none;
+            border-radius: 10px;
+            background: #2563eb;
+            color: #fff;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+        .result{
+            font-size: 1.2rem;
+            font-weight: bold;
+            font-weight: 600;
+            text-align: left;
+            padding: 16px;
+            border-radius: 12px;
+            color: #1e3a8a;
+            background: #eff6ff;
+            word-break: break-word;
+        }
+        body.dark .result{
+            color: #0f172a;
+            background: #93c5fd;
+        }
+        .display{
+            background: #0f172a;
+            color: #fff;
+            border-radius: 12px;
+            padding: 14px;
+            text-align: right;
+            margin-bottom: 12px;
+            min-height: 84px;
+        }
+        .expr{
+            font-size: 0.95rem;
+            opacity: 0.6;
+            min-height: 22px;
+            word-break: break-all;
+        }
+        .out{
+            font-size: 2rem;
+            font-weight: 600;
+            word-break: break-all;
+        }
+        .keys{
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+        .keys button{
+            padding: 16px;
+            font-size: 1.15rem;
+            border: none;
+            border-radius: 10px;
+            background: #e2e8f0;
+            color: #0f172a;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .keys button:active{
+            transform: scale(0.95);
+        }
+        .keys .op{
+            background:#fbbf24;
+        }
+        .keys .eq{
+            background: #2563eb;
+            color: #fff;
+        }
+        .keys .fn{
+            background: #94a3b8;
+        }
+        body.dark .keys button:not(.eq):not(.op):not(.fn){
+            background: #334155;
+            color: #e2e8f0;
+        }
+        </style>
+    </head>
+    <body>
+        <div class="app">
+            <header>
+                <h1>🧰 ToolBox</h1>
+                <button class="theme" id="themeBtn" title="Toggle theme">🌙</button>
+            </header>
+
+            <div class="tabs">
+                <button class="tab active" data-tab="converter">Converter</button>
+                <button class="tab" data-tab="calculator">Calculator</button>
+            </div>
+
+        <section id="converter" class="panel active">
+            <label for="category">Category</label>
+            <select id="category"></select>
+        
+    
+        <label for="inputValue">Input Value</label>
+        <input type="number" id="inputValue" value="1"/>
+        <div class="row">
+            <div>
+                <label for="fromUnit">From</label>
+                <select id="fromUnit"></select>
+            </div>
+            <button class="swap" id="swapBtn" title="Swap">&#8644;</button>
+            <div>
+                <label for="toUnit">To</label>
+                <select id="toUnit"></select>
+            </div>
+        </div>
+
+        <div class="result" id="result">_</div>
+    </section>
+
+    <section id="calculator" class="panel">
+        <div class="display">
+            <div class="expr" id="expr"></div>
+                <div class="out" id="out">0</div>
+            </div>
+            <div class="keys" id="keys">
+                <button class="fn" data-k="C">C</button>
+                <button class="fn" data-k="back">🔙</button>
+                <button class="op" data-k="%">%</button>
+                <button class="op" data-k="/">➗</button>
+               <button data-k="7">7</button>
+                <button data-k="8">8</button>
+                <button data-k="9">9</button>
+                <button class="op" data-k="*">✖️</button>
+                <button data-k="4">4</button>
+                <button data-k="5">5</button>
+                <button data-k="6">6</button>
+                <button class="op" data-k="-">➖</button>
+                <button data-k="1">1</button>
+                <button data-k="2">2</button>
+                <button data-k="3">3</button>
+                <button class="op" data-k="+">➕</button>
+                <button data-k="0">0</button>
+                <button data-k=".">.</button>
+                <button class="eq" data-k="=" style="grid-column: span 2;">=</button>
+            </div>
+        </div>
+    </section>
+
+        </div>
+
+    <script>
+
+document.querySelectorAll(".tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById(tab.dataset.tab).classList.add("active");
+    });
+});
+
+const themeBtn = document.getElementById("themeBtn");
+function applyTheme(dark){
+    document.body.classList.toggle("dark", dark);
+    themeBtn.textContent = dark ? "☀️" : "🌙";
+    localStorage.setItem("toolboxDark", dark ? "1":"0");
+}
+
+applyTheme(localStorage.getItem("toolboxDark") === "1");
+themeBtn.addEventListener("click", () => 
+applyTheme(!document.body.classList.contains("dark"))
+);
+
+const UNITS = {
+    Length: {base: "m", units:{
+        Millimeter: 0.001,
+        Centimeter: 0.01,
+        Meter: 1,
+       Kilometer: 1000,
+       Inch: 0.0254,
+       Foot: 0.3048,
+       Yard: 0.9144,
+       Mile: 1609.344
+    }},
+    Weight:{
+        base: "kg",
+        units:{
+            Gram: 0.001,
+            Kilogram: 1,
+            Tonne: 1000,
+            Ounce: 0.028349523125,
+            Pound: 0.45359237,
+        }
+    },
+    Volume:{
+base: "L", units: {
+    Millimeter: 0.001, Liter: 1, Cup: 0.2365882365,
+    "Gallon (US)": 3.785411784
+}
+    },
+    Speed: {
+        base: "m/s", units: {
+            "m/s": 1, "km/h": 1/3.6, mph: 0.44704, Knot: 0.514444
+        }
+    },
+    Temperature: { special: true, units: { Celsius: 0, Fahrenheit: 0, Kelvin: 0}},
+};
+
+const categoryEl = document.getElementById("category");
+const fromEl = document.getElementById("fromUnit");
+const toEl = document.getElementById("toUnit");
+const inputEl = document.getElementById("inputValue");
+const resultEl = document.getElementById("result");
+
+function fillSelect(select, names, selected){
+    select.innerHTML = names
+    .map((n) => `<option ${n === selected ? "selected": ""}> ${n}</option>`)
+    .join("");
+}
+
+function loadCategory(){
+    const names = Object.keys(UNITS[categoryEl.value].units);
+    fillSelect(fromEl, names, names[0]);
+    fillSelect(toEl, names, names[1] || names[0]);
+    convert();
+}
+
+function convertTemperature(v, from, to){
+    let c;
+    if (from === "Celsius") c=v;
+    else if (from === "Fahrenheit") c = (v-32) * 5/9;
+    else c = v - 273.15;
+    
+    if (to ==="Celsius") return c;
+    if (to ==="Fahrenheit") return c*9/5 + 32;
+    return c + 273.15;
+}
+
+function format(n){
+    return Number(n.toPrecision(10)).toString();
+}
+
+function convert(){
+    const v = parseFloat(inputEl.value);
+    if (isNaN(v)) { 
+        resultEl.textContent = "_"; return;
+    }
+
+    const cat = UNITS[categoryEl.value];
+    const from = fromEl.value, to = toEl.value;
+    let out;
+
+    if (cat.special){
+        out = convertTemperature(v, from, to);
+    }else{
+        out = (v * cat.units[from]) / cat.units[to];
+    }
+    resultEl.textContent = `${format(v)} ${from} = ${format(out)} ${to}`;
+}
+
+fillSelect(categoryEl, Object.keys(UNITS), "Length");
+categoryEl.addEventListener("change", loadCategory);
+[fromEl, toEl].forEach((el) => el.addEventListener("change", convert));
+inputEl.addEventListener("input",convert);
+document.getElementById("swapBtn").addEventListener("click", () => {
+    const tmp = fromEl.value;
+    fromEl.value = toEl.value;
+    toEl.value = tmp;
+    convert();
+});
+loadCategory();
+
+const exprEl = document.getElementById("expr");
+const outEl = document.getElementById("out");
+let expression = "";
+let justEvaluated = false;
+
+const pretty = (s) => s.replace(/\*/g, "x").replace(/\//g, "÷").replace(/-/g, "−");
+
+function updateDisplay(){
+    outEl.textContent = expression === ""?"0": pretty(expression);
+}
+
+function evaluate(){
+    if (!expression) return;
+    const cleaned = expression.replace(/%/g, "/100");
+    if (!/^[0-9+\-*/.() ]+$/.test(cleaned)) return;
+    try{
+        const value = Function('"use strict"; return (' + cleaned + ")")();
+        if (!isFinite(value)) throw new Error("Math error");
+        exprEl.textContent=pretty(expression) + "=";
+        expression = String(Number(value.toPrecision(12)));
+        justEvaluated = true;
+    }catch{
+        exprEl.textContent= pretty(expression);
+        expression = "";
+        outEl.textContent = "Error";
+        return;
+    }
+    updateDisplay();
+}
+function press(k){
+    const isOp = "+-*/%".includes(k);
+
+    if (k === "C"){
+        expression = "";
+        exprEl.textContent = "";
+        justEvaluated = false;
+    }
+
+    else if (k === "back"){
+        expression = expression.slice(0, -1);
+        justEvaluated = false;
+    }
+
+    else if (k === "="){
+        evaluate();
+        return;
+    }
+
+    else{
+        if (justEvaluated){
+            if (!isOp){
+                expression = "";
+                exprEl.textContent = "";
+            }
+
+            justEvaluated = false;
+        }
+
+        const last = expression.slice(-1);
+
+        if (isOp && expression === "" && k !== "-") return;
+
+        if (isOp && "+-*/%".includes(last)){
+            expression = expression.slice(0, -1);
+        }
+
+        expression += k;
+    }
+
+    updateDisplay();
+}
+
+document.querySelectorAll("#keys button").forEach((btn) => {
+    btn.addEventListener("click", () => press(btn.dataset.k));
+});
+
+    document.addEventListener("keydown", (e) => {
+        if (!document.getElementById("calculator").classList.contains("active")) return;
+        if (/^[0-9+\-*/%=.]$/.test(e.key)) {
+            e.preventDefault();
+            press(e.key);
+        }
+        else if (e.key === "Enter") {
+            e.preventDefault(); 
+            press("=");
+        }
+        else if (e.key === "Backspace") {
+        press("back");
+        }
+        else if (e.key === "Escape") {
+        press("C");
+    }
+    });
+
+    </script>
+    </body>
+</html>
