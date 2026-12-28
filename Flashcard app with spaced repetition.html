@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <title>Recall - Flashcards</title>
+        <style>
+            *{
+                box-sizing: border-box;
+            }
+            body{
+                margin: 0;
+                padding: 10px;
+                background: #0f172a;
+                color: #e2e8f0;
+                font-family: "Segoe UI", system-ui, sans-serif;
+            }
+            .wrap{
+                max-width: 820px;
+                margin: 0 auto;
+            }
+            h1{
+                font-size: 1.3rem;
+                margin: 4px 0 10px;
+            }
+            h2{
+                font-size: 1rem;
+                margin: 0 0 8px;
+            }
+            nav{
+                display: flex;
+                gap: 6px;
+                flex-wrap: wrap;
+                margin-bottom: 12px;
+            }
+            button, select, input, textarea{
+                font: inherit;
+            }
+            button{
+                background: #334155;
+                color: #e2e8f0;
+                border: none;
+                border-radius: 8px;
+                padding: 9px 14px;
+                cursor: pointer;
+            }
+            button.primary{
+                background: #38bdf8;
+                color: #0f172a;
+                font-weight: 700;
+            }
+        button.danger{
+            background: #7f1d1d;
+        }
+        button.active{
+            background: #2563eb;
+        }
+        button:disabled{
+            opacity: .4;
+            cursor: default;
+        }
+        input,select,textarea{
+            background: #0f172a;
+            color: #e2e8f0;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 10px;
+            width: 100%;
+        }
+        .panel{
+            background: #1e293b;
+            border-radius: 12px;
+            padding:14px;
+            margin-bottom: 12px;
+        }
+        .row{
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .row > input, .row > select{
+            flex: 1;
+            min-width: 140px;
+            width: auto;
+        }
+        .meta{
+            font-size: .82rem;
+            opacity: .75;
+        }
+        .deck{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap:8px;
+            padding: 10px;
+            background: #334155;
+            border-radius: 10px;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+        }
+        .tiles{
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .tile{
+            background: #334155;
+            border-radius: 10px;
+            padding:10px;
+            text-align: center;
+        }
+        .tile b{
+            display: block;
+            font-size: 1.4rem;
+        }
+        .tile span{
+            font-size: .75rem;
+            opacity: .7;
+        }
+        .card{
+            background: #1e293b;
+            border: 2px solid #475569;
+            border-radius: 16px;
+            padding: 24px 16px;
+            min-height: 200px;
+            text-align: center;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-size: 1.3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 12px;
+        }
+        .card hr {
+            width: 100%;
+            border: 0;
+            border-top: 1px solid #475569;
+        }
+        .card .back {
+            color: #7dd3fc;
+        }
+        .grades {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .grades button{
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: 10px 4px;
+            color: #fff;
+        }
+        .grades small{
+            opacity: .85;
+            font-size: .72rem;
+        }
+        .g1{
+            background: #b91c1c;
+        }
+        .g2{
+            background: #b45309;
+        }
+         .g3{
+            background: #15803d;
+        }
+         .g4{
+            background: #1d4ed8;
+        }
+        .progress{
+            height: 8px;
+            background: #334155;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+        .progress div{
+            height: 100%;
+            background: #38bdf8;
+        }
+        .bars{
+            display: flex;
+            align-items: flex-end;
+            height: 130px;
+            gap: 4px;
+            margin-bottom: 4px;
+        }
+        .bar{
+            flex: 1;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+        }
+        .barfill{
+            width: 100%;
+            min-height: 2px;
+            border-radius: 3px 3px 0 0;
+        }
+        .barv, barl{
+            font-size: .68rem;
+            opacity: .75;
+        }
+        #toast {
+            position: fixed;
+            left: 50%;
+            bottom: 20px;
+            transform: translate(-50%);
+            background: #38bdf8;
+            color: #0f172a;
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-weight: 600;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .2s;
+        }
+        #toast.show{
+            opacity: 1;
+        }
+        </style>
+    </head>
+    <body>
+        <div class="wrap">
+            <h1>🧠 Recall</h1>
+            <div id="app">Loading...</div>
+        </div>
+        <div id="toast"></div>
+
+        <script>
+
+            function h(tag, props, ...kids){
+                props = props || {};
+                const el = document.createElement(tag);
+                for (const[k, v] of Object.entries(props)){
+                    if (k === "class") el.className = v;
+                    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+                    else if (k === "value") continue;
+                    else if (v === true) el.setAttribute(k,"");
+                    else if (v !== false && v != null) el.setAttribute(k, v);
+                }
+                kids.flat(Infinity).forEach((c) => {
+                    if (c == null || c=== false) return;
+                    el.append(c.nodeType ? c : document.createTextNode(c));
+                });
+                if ("value" in props) el.value = props.value;
+                return el;
+            }
+
+            let toastT;
+            function toast(msg){
+                const el = document.getElementById("toast");
+                el.textContent = msg;
+                el.classList.add("show");
+                clearTimeout(toastT);
+                toastT = setTimeout(() => el.classList.remove("show"), 2600);
+            }
+
+          function download(blob, name){
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = name;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+          }  
+
+          const today = () => {
+            const d = new Date ();
+           return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
+          };
+
+          let db, decks = [], cards = [], reviews = [];
+          
+          function openDB(){
+            return new Promise((res, rej) => {
+                const r = indexedDB.open("recall-flashcards", 1);
+                r.onupgradeneeded = () =>{
+                    const d = r.result;
+                    d.createObjectStore("decks", {keyPath: "id", autoIncrement: true});
+                    d.createObjectStore("cards", {keyPath: "id", autoIncrement: true}).createIndex("deckId", "deckId");
+                    d.createObjectStore("reviews", {keyPath: "id", autoIncrement: true}).createIndex("day","day");
+                };
+                r.onsuccess = () => res(r.result);
+                r.onerror = () => rej(r.error);
+            });
+          }
+          const req = (r) => new Promise((res, rej) => {r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);});
+          const store = (n, mode = "readonly") =>db.transaction(n, mode).objectStore(n);
+          const getAll = (n) => req(store(n).getAll());
+          const put = (n, o) => req(store(n, "readwrite").put(o));
+          const del = (n, k) => req(store(n, "readwrite").delete(k));
+          const clearStore = (n) => req(store(n, "readwrite").clear());
+          function bulkPut(n, arr){
+            return new Promise((res,rej) => {
+                const t = db.transaction(n, "readwrite");
+                const s = t.objectStore(n);
+                const keys = [];
+                arr.forEach((o) => {const r= s.put(o); r.onsuccess = () => keys.push(r.result);});
+                t.oncomplete = () => res(keys);
+                t.onerror = t.onabort = () => rej(t.error)
+            });
+          }
+          async function loadAll(){
+            decks = await getAll("decks");
+            cards = await getAll("cards");
+            reviews = await getAll("reviews");
+          }
+
+          function schedule(c, grade) {
+            const q = [0,0,3,4,5][grade];
+            let {reps, interval,ease,lapses} = c;
+            if (q < 3){
+                reps = 0; interval = 0; lapses++;
+            }else{
+                ease = Math.max(1.3, ease + (0.1 - (5-q)* (0.08 + (5 - q) * 0.02)));
+                if (reps === 0 ) interval = 6;
+                else if (reps === 1) interval = 6;
+                else interval = Math.round(interval * ease);
+                reps++; 
+            }
+            return {reps, interval, ease, lapses, state: "review",dueDay: today() + interval};
+          }
+          function fmtInterval(i){
+            if (i < 1) return "today";
+            if (i < 30) return i + "d";
+            if (i < 365) return Math.round(i/30) + "mo";
+            return (i/365).toFixed(1) + "y";
+          }
+          function newCard(deckId, front, back, tags){
+            return {
+                deckId, front, back, tags:tags||"", state: "new", reps:0, interval: 0,
+                ease: 2.5, lapses:0, dueDay:today(), created: Date.now()
+            };
+          }
+
+          let view = "decks", session = null, editing = null, lastDeck = null;
+          let browseQ = "", browseDeck = "all", backupMsg = "";
+          const app = document.getElementById("app");
+          const NEW_key = "recall-new-per-day";
+
+          const newPerDay = () => {
+            const v = localStorage.getItem(NEW_key);
+            return v === null ? 20 : Math.max(0, parseInt(v) || 0);
+          };
+          const newToday = () => reviews.filter((r) => r.day === today() && r.wasNew).length;
+          const newRemaining = () => Math.max(0,newPerDay() - newToday());
+
+          function counts(deckId){
+            const t = today();
+            const pool = cards.filter((c) => deckId === null || c.deckId === deckId);
+            return{
+                total: pool.length,
+                due: pool.filter((c) => c.state === "review" && c.dueDay <= t).length,
+                nw: pool.filter((c) => c.state === "new").length,
+            };
+          }
+          function buildQueue(deckId){
+            const t = today();
+            const pool = cards.filter((c) => deckId == null || c.deckId === deckId);
+            const due = pool.filter((c) => c.state === "review" && c.dueDay <= t).sort((a,b) => a.dueDay-b.dueDay);
+            const fresh = pool.filter((c) => c.state ==="new").sort((a,b) => a.id-b.id).slice(0, newRemaining());
+            return [...due, ...fresh];
+          }
+
+          const go = (v) =>{view = v; render();};
+          const TABS = [["decks","Decks"],["add","Add"],["browse","Browse"],["stats","Stats"],["backup","Backup"]];
+
+          function render(){
+            app.replaceChildren();
+            if (view === "study") {app.append(viewStudy()); return;}
+            app.append(h("nav",{}, TABS.map(([k, l]) =>
+        h("button", {class: view ===k ? "active":"", onclick: () =>{if (k!=="add")editing = null; go(k);}}, l))));
+        app.append({decks: viewDecks, add: viewAdd, browse: viewBrowse, stats: viewStats, backup: viewBackup}[view]());
+          }
+
+          async function addSample(){
+            const d = {name: "CS basics (sample)", create: Date.now()};
+            d.id = await put("decks", d); decks.push(d);
+            const data = [
+                ["What does CPU stand for?","Central Processing Unit"],
+                ["What is the time complexity of binary search?","O(log n)"],
+                ["Which data structure uses LIFO order?","A stack"],
+                ["Which data structure uses FIFO order?","A queue"],
+                ["What does ADT stand for?","Abstract Data Type"],
+                ["What are the two phases of the instruction cycle's start?","Fetch, then decode/execute"],
+            ].map(([f,b]) => newCard(d.id, f,b, "sample"));
+            const keys = await bulkPut("cards",data);
+            data.forEach((c,i) => (c.id = keys[i]));
+            cards.push(...data);
+            render();
+          }
+
+          async function deleteDeck(id){
+            const d = decks.find((x)  => x.id === id);
+            if (!confirm(`Delete "${d.name}" and all its cards?`)) return;
+            for (const c of cards.filter((c)  => c.deckId === id)) await del("cards",c.id);
+            await del("decks", id);
+            cards = cards.filter((c) => c.deckId != id);
+            decks = decks.filter((d) => d.id !== id);
+            render();
+          }
+
+          function viewDecks(){
+            const wrap = h("div");
+            const nameIn = h("input", {placeholder: "New deck name",maxlength:"60"});
+            const create = async () => {
+                const n = nameIn.value.trim();
+                if (!n) return;
+                const d = {name: n, create: Date.now()};
+                d.id = await put("decks",d);
+                decks.push(d); lastDeck = d.id; render();
+            };
+            nameIn.addEventListener("keydown", (e) => {if (e.key === "Enter") create(); });
+            const limit = h("input", {type: "number", min: "0", max: "500", value: newPerDay(), style: "flex:none;width:90px",
+                onchange: (e) => {localStorage.setItem(NEW_key, Math.max(0, parseInt(e.target.value) || 0)); render();}
+            });
+
+            wrap.append(h("div",{class:"panel"},
+                h("h2", {},"Decks"),
+                h("div",{class:"row"}, nameIn, h("button",{class:"primary", onclick:create}, "Create")),
+                h("div",{class:"row"}, h("span",{class: "meta"}, "New cards per day:"), limit,
+                h("span",{class: "meta"}, `(${newRemaining()}left today)`)
+            )
+            ));
+
+            const mk = (title, deckId, deletable) => {
+                const c = counts(deckId), q = buildQueue(deckId).length;
+            return h("div", {class:"deck"},
+                h("div",{},h("b",{}, title), h("div",{class: "meta"}, `New ${c.nw}.Due ${c.due}.Total ${c.total}`)),
+                h("button", {class: "primary", disabled: q === 0, onclick: () => startStudy(deckId)},q ? `Study (${q})`:"Done✅"),
+                deletable && h("button",{class:"danger", onclick: () => deleteDeck(deckId)},"🗑️")
+            )
+            };
+
+            const list = h("div", {
+                class: "panel"
+            });
+            if (!decks.length){
+                list.append(h("p",{},"No decks yet. Create one above, or try a sample."),
+                h("button", {onclick: addSample}, "Add sample deck")
+            );
+            }else{
+                if (decks.length > 1)list.append(mk("All decks", null, false));
+                decks.forEach((d) => list.append(mk(d.name, d.id, true)));
+            }
+            wrap.append(list);
+            return wrap;
+        }
+
+    function startStudy(deckId){
+        const q = buildQueue(deckId);
+        if (!q.length) return;
+        session = {queue: q, total: q.length, done: 0, again:0, shown: false, busy: false};
+        view = "study"; render();
+    }
+    function exitStudy(){session = null; go("decks");}
+
+    async function answer(g){
+        const s = session;
+         if (!s || s.busy || !s.queue.length) return;
+         s.busy = true;
+         const c = s.queue.shift();
+         const wasNew = c.state === "new";
+         Object.assign(c, schedule(c,g), {lastReview: Date.now()});
+         await put("cards", c);
+         const rv = {cardId: c.id, deckId: c.deckId, ts:Date.now(), day:today(), grade: g, wasNew,interval: c.interval};
+         rv.id = await put("reviews", rv);
+         reviews.push(rv);
+         if (g === 1){s.again++; s.queue.splice(Math.min(3, s.queue.length),0,c);}
+         else s.done++;
+         s.shown = false; s.busy = false;
+         render();
+    }
+
+    function viewStudy(){
+        const s = session, wrap = h("div");
+        wrap.append(h("div",{class:"row"},
+            h("button",{onclick: exitStudy},"🔙Exit"),
+            h("span",{class:"meta"}, `${s.done}/${s.total} done`)
+        ));
+        wrap.append(h("div", {class: "progress"}, h("div",{style:`width:${s.total ? (s.done / s.total) * 100 : 0}%` })));
+
+        if (!s.queue.length){
+            wrap.append(h("div",{class: "panel", style:"text-align:center"},
+                h("h2", {},"🎉 Session complete"),
+                h("p",{},`${s.done} cards reviewed . ${s.again} "Again" presses`),
+                h("button",{class:"primary", onclick: exitStudy}, "Bach to decks")
+            ));
+            return wrap;
+        }
+        const c = s.queue[0];
+        const box = h("div",{class:"card"}, h("div",{}, c.front));
+        if (s.shown){ wrap.append(h("hr"), h("div",{class:"back"}, c.back));}
+        wrap.append(box);
+        if (c.tags) wrap.append(h("p",{class: "meta", style: "text-align: center"}, c.tags));
+
+        if (!s.shown){
+            wrap.append(h("div", {class: "grades", style: "grid-template-columns:1fr"},
+                h("button", {class:"primary", onclick:() => {s.shown = true; render();} }, "Show answer (space)")
+            ));
+        }else{
+            wrap.append(h("div",{class:"grades"},[1,2,3,4].map((g) =>
+            h("button",{class:"g"+g, onclick: () => answer(g)},
+            h("span",{}, ["","Again","Hard","Good","Easy"][g] + `(${g})`),
+            h("small",{}, fmtInterval(schedule(c,g).interval))
+        )
+        )));
+        }
+        return wrap;
+    }
+
+    document.addEventListener("keydown", (e) => {
+        if (view !== "study" || !session) return;
+        if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+        if (e.key === "Escape") return exitStudy();
+        if (!session.queue.length) return;
+        if (!session.shown){
+            if (e.key === " " || e.key === "Enter"){e.preventDefault(); session.shown = true; render();}
+        }else if ("1234".includes(e.key)) answer(Number(e.key));
+        else if (e.key === " "){e.preventDefault(); answer(3);}
+    });
+
+    function viewAdd(){
+        const wrap = h("div", {class: "panel"});
+        if (!decks.length){wrap.append(h("p",{}, "Create a desk first (Decks tab).")); return wrap;}
+        wrap.append(h("h2", {}, editing ? "Edit card":"Add card"));
+        const deckSel = h("select",{value: editing ? editing.deckId : (lastDeck ?? decks[0].id)},
+        decks.map((d) => h("option",{value:d.id}, d.name))
+    );
+    const front = h("textarea", {placeholder:"Front (question)"});
+    const back = h("textarea", {placeholder:"Back (answer)"});
+    const tags = h("input", {placeholder:"Tags (space separated, optional)"});
+    if (editing) {
+        front.value = editing.front;
+         back.value = editing.back;
+         tags.value = editing.tags|| "";}
+
+    async function save(){
+        const f = front.value.trim(), b = back.value.trim();
+        if (!f || !b) return toast("Fill in both sides");
+        const deckId = Number(deckSel.value);
+        lastDeck = deckId;
+        if (editing){
+            Object.assign(editing,{front:f, back:b, tags: tags.value.trim(), deckId});
+            await put("cards", editing);
+            editing = null; toast("Saved"); go("browse");
+        }else{
+            const c = newCard(deckId,f,b, tags.value.trim());
+            c.id = await put("cards", c);
+            cards.push(c);
+            front.value = ""; back.value = ""; front.focus();
+            toast("Card added");
+        }
+    }
+    [front, back].forEach((el) => el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) save();
+    }));
+    wrap.append(h("div", {class: "row"}, deckSel), front, back, tags,
+    h("div", {class:"row", style:"margin-top:8px"},
+        h("button",{class:"primary", onclick: save}, editing ? "Save changes":"Add card"),
+        editing && h("button",{onclick: () => {editing = null; go("browse");}}, "Cancel"),
+        h("span", {class: "meta"}, "Ctrl+Enter to save")
+    )
+);
+return wrap;
+}
+    function viewBrowse(){
+const wrap = h("div", {class: "panel"});
+const q = h("input",{placeholder: "Search cards...",value: browseQ, oninput: (e) => {browseQ = e.target.value; render();}});
+const ds = h("select", {value: browseDeck, onchange: (e) => {browseDeck = e.target.value; renderList();}},
+h("option", {value: "all"}, "All decks"), decks.map((d) => h("option", {value: d.id}, d.name))
+);
+const list = h("div");
+wrap.append(h("h2",{},"Browse"), h("div", {class: "row"}, q, ds), list);
+
+function renderList(){
+    list.replaceChildren();
+    const t = today(), needle = browseQ.toLocaleLowerCase();
+    const rows = cards.filter((c) =>
+(browseDeck === "all" || c.deckId === Number(browseDeck)) && 
+(!needle || c.front + "" + c.back + "" + (c.tags || "")).toLocaleLowerCase().includes(needle));
+list.append(h("p", {class: "meta"}, `${rows.length} card${rows.length === 1 ? "":"s"}` + (rows.length > 100 ? "(showing first 100)":"")));
+rows.slice(0,100).forEach((c) => {
+    const deck = decks.find ((d) => d.id === c.deckId);
+    const status = c.state === "new" ? "new" : c.dueDay <= t ? "due":`due in ${c.dueDay - t}d`;
+    list.append(h("div",{class: "deck"},
+        h("div",{style: "flex:1; min-width:150px"},
+            h("b",{},c.front.length > 80 ? c.front.slice(0,80) + "...":c.front),
+            h("div",{class:"meta"}, `${deck ? deck.name : "?"}.${status}.interval ${fmtInterval(c.interval)}.ease${c.ease.toFixed(2)}`)
+        ),
+        h("div",{class:"row", style:"margin:0"},
+            h("button",{onclick: () => {editing = c; go("add");}},"Edit"),
+            h("button",{class:"danger", onclick:async () => {
+                if (!confirm("Delete this card?")) return;
+                await del("cards", c.id);
+                cards = cards.filter((x) => x.id !== c.id);
+                renderList();
+            }}, "🗑️")
+        )
+    ));
+});
+}
+renderList();
+return wrap;
+}
+    
+
+function bars(vals, labels, color){
+    const max = Math.max(1, ...vals);
+    return h("div",{},
+        h("div",{class: "bars"}, vals.map((v)=>
+        h("div",{class: "bar"}, h("div",{class: "barv"}, v || "")),
+        h("div", {class: "barfill", style: `height:${(v/max) * 85}%;background:${color}`}) 
+    ))
+    ),
+    h("div", {class: "bars", style:"height:auto"}, labels.map((l) => h("div", {class: " bar barl"}, l)));
+}
+
+function viewStats(){
+    const t = today(), wrap = h("div");
+    const nw = cards.filter((c) => c.state === "new").length;
+    const rev = cards.filter((c) => c.state === "review");
+    const mature = rev.filter((c) => c.interval >= 21).length;
+    const due = rev.filter((c) => c.dueDay <= t).length;
+    const todayRev = reviews.filter((r) => r.day === t).length;
+
+    const days = new Set(reviews.map((r) => r.day));
+    let streak = 0, d= days.has(t) ? t : t - 1;
+    while (days.has(d)) {streak++; d--;}
+
+    const recent = reviews.filter((r) => r.day > t - 30 && !r.wasNew);
+    const ret = recent.length ? Math.round((recent.filter((r) => r.grade > 1).length/recent.length) * 100) + "%":"_";
+    const avgEase = rev.length ? (rev.reduce((a,c) => a + c.ease, 0) / rev.length).toFixed(2) : "_";
+
+    const tiles = [
+        [cards.length, "Total cards"],[nw, "New"],[rev.length - mature, "Young (<21d)"],[mature,"Mature (21d+)"],
+        [due, "Due today"],[todayRev,"Reviews today"],[streak + "🔥", "Day streak"],[ret,"Retention (30d)"],
+        [avgEase, "Avg ease"],[reviews.length,"All-time reviews"],
+    ];
+    wrap.append(h("div",{class: "tiles"}, tiles.map(([v, l]) => h("div",{class: "tile"}, h("b",{}, v), h("span", {}, l)))));
+
+    const dayLabel = (day) => new Date(day * 86400000).getUTCDate();
+    const past = [], pastL = [], fut = [], futL = [];
+    for (let i = 13; i >= 0; i--) {past.push(reviews.filter((r) => r.day === t - i).length); pastL.push(dayLabel(t - i));}
+    for (let i = 0; i < 14; i++) {
+        fut.push(rev.filter((c) => (i === 0 ? c.dueDay <= t: c.dueDay === t + i)).length);
+        futL.push(dayLabel(t + i));
+    }
+    wrap.append(h("div",{class:"panel"}, h("h2", {}, "Reviews, last 14days"), bars(past, pastL, "#38bdf8")));
+    wrap.append(h("div", {class: "panel"}, h("h2", {}, "Forecast: cards due, next 14 days"), bars(fut, futL, "#a78bfa")));
+    return wrap;
+}
+
+function clean(s){
+    s = s.replace(/\[sound:[^\]]*\]/g, "").replace(/\{c\d+::(.*?)(::.*?)?\}\}/g, "[$1]");
+    if (/[<&]/.test(s)) {
+        s = s.replace(/<br\s*\/?>/gi, "\n").replace(/<\/(div|p)>/gi, "\n");
+        s = new DOMParser().parseFromString(s, "text/html").body.textContent || "";
+    }
+    return s.trim();
+}
+
+function parseText(raw){
+    let text = raw.replace(/^uFEFF/, ""), pos = 0;
+    const meta = {};
+    while (text [pos] === "#") {
+        const end = text.indexOf("\n", pos);
+        const line = text.slice(pos, end < 0 ? text.length:end).replace(/\r$/,"");
+        const m = line.match(/^#([^:]+):(.*)$/);
+        if (m) meta [m[1].trim().toLocaleLowerCase()] = m[2].trim();
+        pos = end < 0 ? text.length : end + 1;
+    }
+    text = text.slice(pos);
+    let sep = {tab: "\t", comma: ",", semicolon: ";", pipe:"|",space:" "}[meta.separator];
+    if (!sep) {
+        const first = text.split("\n")[0] || "";
+        sep = first.includes("\t") ? "\t" : first.split(",").length > first.split(",").length ? ";" : ",";
+    }
+    const rows = [];
+    let row = [], f = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (q) {
+            if (ch === "") {if (text[i + 1] === "") {f += ""; i++;} else q = false;}
+            else f += ch;
+        }else if (ch === "" && f === "") q = true;
+        else if (ch === sep) {row.push(f); f= "";}
+        else if ( ch ==="\n") {row.push(f.replace(/\r$/,"")); rows.push(row); row = []; f = "";
+        }
+        else f += ch;
+    }
+    if (f !==""|| row.length) {row.push(f.replace(/\r$/,"")); rows.push(row);}
+    return { meta, rows:rows.filter((r) => r.some((x) => x.trim() !== ""))};
+}
+
+async function importText (raw, fname, target) {
+    const {meta, rows} = parseText(raw);
+    const special = {};
+    ["guid","notetype","deck","tags"].forEach((k) => {
+        const v = parseInt(meta[k + "column"]);
+        if (v > 0) special[k] = v - 1;
+    });
+    const sIdx = new Set(Object.values(special));
+    const byName = new Map(decks.map((d) => [d.name, d]));
+    async function deckNamed(n) {
+        if (byName.has(n)) return byName.get(n).id;
+        const d = {name: n, created: Date.now() };
+        d.id = await put("decks", d);
+        decks.push(d); byName.set(n, d);
+        return d.id;
+    }
+    let defaultDeck = null;
+    if (special.deck === undefined)
+    defaultDeck = target === "new" ? await deckNamed(fname.replace(/\.[^.]+$/,"")) : Number(target);
+
+    const existing = new Set(cards.map((c) => c.deckId + "\u0001" + c.front + "\u0001" + c.back));
+    const toAdd = [];
+    let skipped = 0, first = true;
+    for (const r of rows) {
+        const fields = r.filter((_, i) => !sIdx.has(i));
+        if (first) {first = false; if (/^(front|question|Item)$/i.test((fields[0] || "").trim())) continue;}
+        const front = clean(fields[0] || ""), back = clean(fields.slice(1).join("\n"));
+        if (!front || !back) {skipped++; continue;}
+        const deckId = special.deck !== undefined ? await deckNamed((r[special.deck] || "").trim() || "Imported") : defaultDeck;
+        const key = deckId + "\u0001" + front + "\u0001" + back;
+        if (existing.has(key)) {skipped++; continue;}
+        existing.add(key);
+        toAdd.push(newCard(deckId, front, back, special.tags !== undefined ? (r[special.tags] || "").trim():""));
+    }
+    const keys = await bulkPut("cards", toAdd);
+    toAdd.forEach((c, i) => (c.id = keys[i]));
+    cards.push(...toAdd);
+    return `Imported ${toAdd.length} cards` + (skipped ? `, skipped ${skipped} (empty or duplicate).`:",");
+}
+
+function exportAnki(deckId) {
+    const names = new Map(decks.map((d) => [d.id, d.name]));
+    const list = cards.filter((c) => deckId == null || c.deckId === deckId);
+    if (!list.length) return toast ("Nothing to export");
+    const q = (s) => (/[\t\n"]/.test(s) ? '"' + s.replace(/"/g, '""') + "" : s);
+    const lines = ["#separator:tab", "#html:false", "#tags column:3","#deck column:4",
+        ...list.map ((c) => [q(c.front), q(c.back), q(c.tags || ""), q(names.get(c.deckId) || "Default")].join("\t"))
+    ];
+    download(new Blob([lines.join("\n")], {typw: "application/json"}), "recall-backuup.json");
+}
+function exportBackup(){
+    const data = {app: "recall-flashcards", version: 1, exported: new Date().toISOString(), decks, cards, reviews};
+    download(new Blob([JSON.stringify(data)],{type: "application/json"}), "recall-backup.json");
+}
+
+async function restoreBackup(text){
+    let data;
+    try {data = JSON.parse(text); } catch { throw new Error("not a valid JSON file"); }
+    if (data.app !== "recall-flashcards"  || !Array.isArray(data.cards)) throw new Error("not a Recall backup file");
+    if (!confirm("This replaces everything currently in the app. Continue?")) return "Restore cancelled.";
+    for (const s of ["decks", "cards", "reviews"]) await clearStore(s);
+    await bulkPut("decks", data.decks || []);
+    await bulkPut("cards", data.cards || []);
+    await loadAll();
+    return `Restored ${data.cards.length} cards.`;
+}
+
+async function dolmport(file, target) {
+    const n = file.name.toLocaleLowerCase();
+    if (n.endsWidth(".apkg") || n.endsWith(".colpkg"))
+    return "This version can't open .apkg files (they're zipped databases). In Anki use File \u2192 Export \u2192 'Notes in Plain Text";
+if (n.endsWith(".json")) return restoreBackup(await file.text());
+return importText(await file.text(), file.name, target);
+}
+
+function viewBackup() {
+    const wrap = h("div");
+    const deckOpts = () => decks.map((d) => h("option", {value: d.id}, d.name));
+    const expSel = h("select", {}, h("option",{value:"all"}, "All decks"), deckOpts());
+    wrap.append(h("div",{class: "panel"},
+        h("h2", {}, "Export"),
+        h("div", {class:"row"}, expSel,
+            h("button", {onclick: () => exportAnki(expSel.value === "all" ? null : Number(expSel.value))}, "Anki text (.txt)")
+        ),
+        h("div", {class: "row"}, h("button", {onclick: exportBackup}, "Full backup (.json)")),
+        h("p", {class: "meta"}, "Anki text keeps front, back, tags and deck (Anki can't import schedules from text). The JSON  backup keeps your full schedule and history.")
+    ));
+
+    const file = h("input", {type: "file", accept: ".txt,.tsv,.CSV,.json,.apkg"});
+    const target = h("select", {}, h("option",{value: "new"}, "New deck named after the file"),deckOpts());
+    wrap.append(h("div", {class:"panel"},
+        h("h2", {}, "Import"),
+        h("div", {class: "row"}, file),
+        h("div", {class: "row"}, target,
+            h("button", {class: "primary", onclick: async() => {
+                if (!file.files[0]) return toast("Choose a file first ");
+                try {
+                    backupMsg = await dolmport(file.files[0], target.value);
+                }
+                catch (e){ backupMsg = "Import failed: " + e.message;}
+                render();
+            }}, "Import")),
+        h("p", {class: "meta"}, "Accept Anki ''Notes in Plain Text'' exports, CSV/TSV (front, back, tags) and Recall .json backups."),
+        backupMsg && h("p", {}, backupMsg)
+    ));
+    return wrap;
+}
+
+(async () => {
+    try {
+         db = await openDB(); 
+         await loadAll; 
+         render();}
+    catch (e){
+        console.error(e);
+        app.textContent = "Could not open the database: " + e.message;}
+})();
+
+        </script>
+    </body>
+</html>
